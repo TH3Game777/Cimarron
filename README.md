@@ -22,7 +22,7 @@ npm test
 
 Si Node no reconoce el certificado del registro en Windows y la cadena es de confianza para el sistema, Node 26 permite usar `NODE_USE_SYSTEM_CA=1` en esa sesión. Mantén la validación TLS habilitada.
 
-Las 25 pruebas de servidor usan una API y un servidor de video temporales. Las 19 pruebas de interfaz incluyen comparaciones visuales de escritorio y celular, edición entre dos clientes, reconexión, mando y selección de audio. Los casos de iPhone y televisor son simulaciones. La reproducción en equipos físicos y el acceso a una instalación real de Navidrome requieren comprobaciones independientes.
+Las 27 pruebas de servidor usan entornos temporales e incluyen bloqueos breves y persistentes al exportar el respaldo JSON. Las 19 pruebas de interfaz incluyen comparaciones visuales de escritorio y celular, edición entre dos clientes, reconexión, mando y selección de audio. Los casos de iPhone y televisor son simulaciones. La reproducción en equipos físicos y el acceso a una instalación real de Navidrome requieren comprobaciones independientes.
 
 ## Dónde trabajar
 

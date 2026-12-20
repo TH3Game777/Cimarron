@@ -389,6 +389,44 @@ class Almacen(unittest.TestCase):
         self.assertEqual(json.dumps(out, ensure_ascii=False), json.dumps(c, ensure_ascii=False))
         store.flush()
 
+    def test_bloqueo_temporal_al_reemplazar(self):
+        from unittest.mock import patch
+        target = self.tmp / 'catalog.json'
+        store = self.mod.Store(self.tmp / 'test.db', target)
+        catalog = self.sample()
+        store.save(catalog)
+        target.write_bytes(b'{}')
+        replace = os.replace
+        calls = []
+        def ocupado(tmp, dest):
+            self.assertEqual(target.read_bytes(), b'{}')
+            calls.append(1)
+            if len(calls) < 3:
+                error = PermissionError('lector temporal')
+                error.winerror = 5
+                raise error
+            return replace(tmp, dest)
+        with patch.object(self.mod.os, 'replace', side_effect=ocupado):
+            store.flush()
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(json.loads(target.read_text(encoding='utf-8')), catalog)
+        self.assertFalse(list(self.tmp.glob('.catalog-*.tmp')))
+
+    def test_bloqueo_persistente_conserva_respaldo(self):
+        from unittest.mock import patch
+        target = self.tmp / 'catalog.json'
+        store = self.mod.Store(self.tmp / 'test.db', target)
+        store.save(self.sample())
+        target.write_bytes(b'{"rev":2}')
+        error = PermissionError('lector persistente')
+        error.winerror = 32
+        with patch.object(self.mod.os, 'replace', side_effect=error) as replace:
+            with self.assertRaises(PermissionError):
+                store.flush()
+            self.assertEqual(replace.call_count, 6)
+        self.assertEqual(target.read_bytes(), b'{"rev":2}')
+        self.assertFalse(list(self.tmp.glob('.catalog-*.tmp')))
+
     def test_migracion_y_exportacion(self):
         c = self.sample()
         (self.tmp / 'catalog.json').write_text(json.dumps(c, ensure_ascii=False), encoding='utf-8')

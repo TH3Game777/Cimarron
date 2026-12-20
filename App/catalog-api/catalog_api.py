@@ -406,7 +406,17 @@ class H(BaseHTTPRequestHandler):
  def log_message(self,*a):pass
  def sendj(self,n,d):
   with LOCK:b=json.dumps(d,ensure_ascii=False,separators=(',',':')).encode()
-  self.send_response(n);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(b)));self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(b)
+  # El cliente puede cerrar la vista con la respuesta ya en curso.
+  # Solo se tratan aquí fallos de escritura en el socket de destino.
+  try:
+   self.send_response(n)
+   self.send_header('Content-Type','application/json; charset=utf-8')
+   self.send_header('Content-Length',str(len(b)))
+   self.send_header('Cache-Control','no-store')
+   self.end_headers()
+   self.wfile.write(b)
+  except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+   self.close_connection=True
  def get_path(self):return urlsplit(self.path).path.rstrip('/')
  def valid_catalog(self):return self.get_path().endswith('/catalog')
  # Fuente de conciertos (2026-11-25): una sola clave para todos los equipos (vista-artista.js).

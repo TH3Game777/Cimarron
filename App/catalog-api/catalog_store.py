@@ -160,7 +160,16 @@ class Store:
                 json.dump(data, f, ensure_ascii=False, indent=2)
                 f.flush()
                 os.fsync(f.fileno())
-            os.replace(tmp, self.json_file)
+            # Un lector de Windows puede retener el destino brevemente. No se
+            # quita el respaldo existente y un bloqueo persistente se comunica.
+            for espera in (0.02, 0.04, 0.08, 0.16, 0.32, None):
+                try:
+                    os.replace(tmp, self.json_file)
+                    break
+                except PermissionError as error:
+                    if espera is None or getattr(error, 'winerror', None) not in (5, 32, 33):
+                        raise
+                    time.sleep(espera)
         finally:
             if os.path.exists(tmp):
                 os.unlink(tmp)
