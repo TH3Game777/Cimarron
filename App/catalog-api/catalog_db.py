@@ -13,14 +13,6 @@ En esta fase la base es un espejo de solo lectura que se regenera completa (es p
 milisegundos) cada vez que cambian esos archivos. La app sigue escribiendo en JSON; la base sirve para
 consultas y estadísticas. Más adelante la base puede pasar a ser la fuente de escritura.
 """
-# La copia de desarrollo no arranca con los datos de una instalación existente.
-if __name__ == '__main__':
-    import os
-    if os.environ.get('CIMARRON_ACTIVAR_20') != '1' or not all(
-        os.path.isabs(os.environ.get(k, '')) for k in ['CIMARRON_DATA']
-    ):
-        raise SystemExit('Cimarrón 2.0 inactivo. Consulta README.md para los ensayos aislados.')
-
 import csv, json, os, re, sqlite3, threading, time, unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path

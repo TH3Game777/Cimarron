@@ -1,4 +1,4 @@
-  // DJ listo al abrir (añadido 2026-11-27, pedido del usuario en TVSnes). Al abrir Cimarrón, apenas hay
+  // DJ listo al abrir (añadido 2026-11-27, pedido de el usuario en TVSnes). Al abrir Cimarrón, apenas hay
   // sesión y catálogo, el DJ deja escogida al azar su primera canción (con las mismas reglas de siempre:
   // sin repetir las de hoy ni el artista reciente) y pide al servidor el comienzo de su FLAC original,
   // para que al tocar DJ empiece a sonar enseguida. Usa la reserva que ya tenía el DJ (roomDjNext): no

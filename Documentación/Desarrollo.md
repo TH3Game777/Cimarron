@@ -1,33 +1,23 @@
-# Guía de desarrollo
+# Desarrollo e instalación de prueba
 
-## Reconstruir la interfaz
+## Componentes
 
-Edita las partes en `App/fuentes/navidrome-player`. Hay varios archivos con prefijo 14. El orden completo del nombre determina la concatenación. Conserva sus finales de línea. Desde la raíz del repositorio, reconstruye y comprueba el resultado.
+- App/interfaz es la aplicación web montada en /app/. El nombre de la carpeta de desarrollo no cambia la ruta de acceso.
+- App/fuentes/navidrome-player contiene las partes del reproductor. Ejecuta desde App las herramientas de construcción y sincronización de versiones mencionadas en su [guía](../App/fuentes/navidrome-player/LEEME.md). El archivo generado debe coincidir byte a byte con sus partes.
+- App/catalog-api contiene los módulos del catálogo, estadísticas, entrenamiento del DJ y vídeo. La fuente de mantenimiento del catálogo es SQLite. El JSON se exporta para los consumidores secundarios.
+- Pruebas/interfaz utiliza una pasarela local, dos puertos de prueba y el servidor de esta distribución. Pruebas/servidor crea API y servidor de vídeo en puertos temporales.
 
-```sh
-python App/herramientas/construir_reproductor.py
-python App/herramientas/construir_reproductor.py --verificar
-```
+## Datos locales
 
-Cuando cambie un recurso de la interfaz, asigna una versión nueva, por ejemplo con `python App/herramientas/sincronizar_versiones.py navidrome-player.js=ejemplo-v2`. Revisa juntos el cambio en el índice y la caché del service worker. El [procedimiento de pruebas](../README.md) verifica la correspondencia entre archivos y partes.
+La API y el servidor de vídeo requieren CIMARRON_DATA como directorio absoluto existente fuera del código público. El servicio de vídeo también requiere CIMARRON_VIDEOS y CIMARRON_CACHE. Usa directorios de ensayo independientes. Configura CIMARRON_VIDEO_URL para que la API encuentre su servidor de vídeo. La escucha por defecto usa 127.0.0.1. Un contenedor puede usar CIMARRON_BIND=0.0.0.0 dentro de su red privada. Los ejemplos solo exponen la pasarela en el equipo local.
 
-## Separación del estado
+Para una instalación aislada nueva, copia el [catálogo ficticio](../Ejemplos/datos-ficticios/catalog.json) en un directorio de datos vacío antes del arranque. No mezcles directorios de distintas instalaciones. Reserva directorios separados para el estado de Navidrome y el catálogo de la aplicación. El script esperar-mytube.sh comprueba el marcador de biblioteca indicado por MYTUBE_MARKER y el valor obligatorio MYTUBE_EXPECTED antes de iniciar Navidrome. Los montajes de medios deben ser de solo lectura para la reproducción.
 
-La interfaz abre `/app/` y usa `/api/` para el catálogo. Si no hay respuesta del servidor, la muestra estática es un catálogo vacío. El rótulo instrumental usa texto neutro. El panel de Alfred queda sin dirección predeterminada. Las conexiones y permisos de una instalación se configuran por separado.
+La integración de Alfred es opcional. Se configura en el panel Control de cada navegador. Los ejemplos omiten credenciales y no proporcionan acceso remoto.
 
-Los programas del servidor requieren habilitación explícita mediante `CIMARRON_ACTIVAR_20` y una ruta absoluta `CIMARRON_DATA`. Video requiere además `CIMARRON_VIDEOS` y `CIMARRON_CACHE`. Los ensayos establecen estos valores únicamente en sus procesos hijos. La API de las pruebas de interfaz escucha en un puerto dinámico de 127.0.0.1. Reserva 18191 para la pasarela de Playwright y evita dos ejecuciones simultáneas de la interfaz.
+## Respaldo y diagnóstico
 
-El mando puede delegar la salida en otro equipo. La selección de MP3 para TVSnes se comprueba por separado de la selección de audio en otras pantallas. Las pruebas de formato inspeccionan las solicitudes al servidor simulado. El video de prueba contiene bytes sintéticos. No se necesita transcodificar archivos de la biblioteca.
+Cada exportación escribe en un archivo temporal y reintenta la sustitución hasta seis veces ante errores de permisos. El proceso vuelve a leer y comparar el JSON. Si no puede confirmarlo, registra el error y conserva la exportación pendiente para el siguiente guardado o vaciado. Al reiniciar con SQLite poblado se vuelve a exportar. Comprueba que la revisión coincide antes de usar un JSON de respaldo. Conserva una copia consistente de SQLite mediante su API de respaldo y respalda por separado los historiales, listas y preferencias.
 
-## Revisar la arquitectura sin ponerla en servicio
+El canal de eventos cierra la conexión HTTP cuando se desconecta el cliente. El resto de las conexiones sigue disponible. Las pruebas de continuidad cubren las dos correcciones.
 
-Desde la raíz se puede validar la sintaxis sin levantar contenedores.
-
-```sh
-docker compose -f Ejemplos/compose.ejemplo.yaml config --quiet
-docker compose -f Ejemplos/compose.ejemplo.yaml -f Ejemplos/compose.https.ejemplo.yaml config --quiet
-```
-
-La plantilla reúne la API, el servidor de video, Navidrome y Caddy en una red de ejemplo. Los puertos publicados solo escuchan en el bucle local. La carpeta de código se monta en lectura y los volúmenes de datos son independientes. El vigilante de Navidrome requiere un valor de referencia externo para el marcador de disponibilidad. El complemento HTTPS requiere dominio y credencial propios, ausentes de este repositorio.
-
-Mantén catálogos, historiales, credenciales, perfiles, exportaciones y medios fuera del árbol Git. No apuntes un ensayo a los datos de otra instancia. Antes de un cambio operativo hay que definir quién escribe el estado, cómo se verifica la recuperación y cómo se vuelve a la instalación anterior.

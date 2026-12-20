@@ -1,0 +1,13 @@
+:80 {
+    redir / /app/
+    redir /app /app/
+    handle /api/* {
+        reverse_proxy catalogo:4534
+    }
+    handle /app/* {
+        root * /srv
+        file_server
+    }
+    respond 404
+}
+

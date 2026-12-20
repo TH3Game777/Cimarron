@@ -15,6 +15,7 @@ Diseño:
 Se usa el modo de diario clásico (no WAL) porque la carpeta de datos es un montaje de Windows en Docker.
 """
 import contextlib
+import logging
 import json
 import os
 import sqlite3
@@ -26,6 +27,9 @@ from pathlib import Path
 SECTIONS = ('videos', 'manual', 'artistProfiles')
 DERIVED = ('songRevs', 'removedRevs', 'sectionRevs')
 EXPORT_DELAY = 2.0
+EXPORT_ATTEMPTS = 6
+EXPORT_RETRY_SECONDS = 0.25
+logger = logging.getLogger(__name__)
 
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS catalog_songs (
@@ -49,6 +53,8 @@ class Store:
         self.json_file = Path(json_file)
         self.lock = threading.RLock()
         self._export_timer = None
+        self._export_lock = threading.Lock()
+        self._export_pending = False
         with self.connect() as db:
             db.executescript(SCHEMA)
 
@@ -142,17 +148,23 @@ class Store:
 
     # --- copia de respaldo en JSON -----------------------------------------------------
     def schedule_export(self):
+        """Una sola exportación por ráfaga. Un temporizador viejo no sustituye al nuevo."""
         with self.lock:
+            self._export_pending = True
             if self._export_timer is not None:
                 self._export_timer.cancel()
-            self._export_timer = threading.Timer(EXPORT_DELAY, self.export_json)
+            self._export_timer = threading.Timer(EXPORT_DELAY, self._run_timer)
             self._export_timer.daemon = True
             self._export_timer.start()
 
-    def export_json(self):
-        with self.lock:
-            self._export_timer = None
-            data = self.load()
+    def _run_timer(self):
+        try:
+            self._export(timer=threading.current_thread())
+        except (OSError, ValueError, TypeError, sqlite3.Error):
+            # El fallo ya se registró. flush() o la siguiente escritura volverán a intentarlo.
+            pass
+
+    def _replace_json(self, data):
         self.json_file.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp = tempfile.mkstemp(dir=self.json_file.parent, prefix='.catalog-', suffix='.tmp')
         try:
@@ -160,28 +172,51 @@ class Store:
                 json.dump(data, f, ensure_ascii=False, indent=2)
                 f.flush()
                 os.fsync(f.fileno())
-            # Un lector de Windows puede retener el destino brevemente. No se
-            # quita el respaldo existente y un bloqueo persistente se comunica.
-            for espera in (0.02, 0.04, 0.08, 0.16, 0.32, None):
+            for attempt in range(EXPORT_ATTEMPTS):
                 try:
                     os.replace(tmp, self.json_file)
                     break
-                except PermissionError as error:
-                    if espera is None or getattr(error, 'winerror', None) not in (5, 32, 33):
+                except PermissionError:
+                    if attempt + 1 >= EXPORT_ATTEMPTS:
                         raise
-                    time.sleep(espera)
+                    time.sleep(EXPORT_RETRY_SECONDS)
+            with self.json_file.open(encoding='utf-8') as f:
+                if json.load(f) != data:
+                    raise OSError('El JSON publicado difiere de la instantánea de SQLite')
         finally:
-            if os.path.exists(tmp):
+            with contextlib.suppress(FileNotFoundError):
                 os.unlink(tmp)
 
+    def _export(self, timer=None, force=False):
+        # Serializar los escritores del JSON sin bloquear SQLite durante las esperas de Windows.
+        with self._export_lock:
+            with self.lock:
+                if timer is not None and timer is not self._export_timer:
+                    return
+                if not force and not self._export_pending:
+                    return
+                if self._export_timer is not None:
+                    self._export_timer.cancel()
+                    self._export_timer = None
+                self._export_pending = True
+            try:
+                data = self.load()
+                self._replace_json(data)
+            except (OSError, ValueError, TypeError, sqlite3.Error) as exc:
+                logger.error('Respaldo catalog.json pendiente (%s). SQLite conserva el catálogo.',
+                             type(exc).__name__)
+                raise
+            with self.lock:
+                # Una edición durante el reemplazo dejó su propio temporizador.
+                self._export_pending = self._export_timer is not None
+
+    def export_json(self):
+        """Exportar explícitamente incluso si el último intento ya se confirmó."""
+        self._export(force=True)
+
     def flush(self):
-        """Exporta ya si hay una exportación pendiente (al apagar el servidor)."""
-        with self.lock:
-            pending = self._export_timer is not None
-            if pending:
-                self._export_timer.cancel()
-        if pending:
-            self.export_json()
+        """Esperar la escritura en curso y repetir toda exportación pendiente."""
+        self._export()
 
     def backup(self, target):
         """Copia consistente de la base (API de respaldo de SQLite)."""

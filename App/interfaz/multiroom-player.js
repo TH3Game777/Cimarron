@@ -2020,7 +2020,7 @@
       pollRemoteCommand();
     }
   });
-  // Multisala por delegación (2026-12-11): un equipo en modo control (el iPhone de control) manda
+  // Multisala por delegación (2026-12-11): un equipo en modo control (el iPhone de la casa) manda
   // «select» con startRoom; este equipo arranca la canción, se vuelve coordinador e invita al resto.
   // Si el navegador bloquea el audio, queda un único botón fijo para habilitarlo con un toque.
   var pendingRemoteRoom = null,

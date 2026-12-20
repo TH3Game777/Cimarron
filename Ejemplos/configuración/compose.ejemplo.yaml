@@ -1,0 +1,37 @@
+# Configurar únicamente con rutas absolutas a directorios de ensayo independientes.
+services:
+  catalogo:
+    image: python:3.12-alpine
+    command: ["python", "-B", "/opt/cimarron/catalog_api.py"]
+    environment:
+      CIMARRON_BIND: 0.0.0.0
+      CIMARRON_DATA: /datos
+      CIMARRON_VIDEO_URL: http://video:4535
+    volumes:
+      - "../../App/catalog-api:/opt/cimarron:ro"
+      - "${DATOS_ENSAYO:?Falta DATOS_ENSAYO}:/datos"
+  video:
+    build:
+      context: ../../App/catalog-api
+      dockerfile: Dockerfile.video
+    command: ["python", "-B", "/opt/cimarron/video_stream.py"]
+    environment:
+      CIMARRON_BIND: 0.0.0.0
+      CIMARRON_DATA: /datos
+      CIMARRON_VIDEOS: /videos
+      CIMARRON_CACHE: /cache
+    volumes:
+      - "../../App/catalog-api:/opt/cimarron:ro"
+      - "${DATOS_ENSAYO:?Falta DATOS_ENSAYO}:/datos:ro"
+      - "${VIDEOS_ENSAYO:?Falta VIDEOS_ENSAYO}:/videos:ro"
+      - cache:/cache
+  web:
+    image: caddy:2-alpine
+    ports:
+      - "127.0.0.1:18192:80"
+    volumes:
+      - "./Caddyfile.ejemplo:/etc/caddy/Caddyfile:ro"
+      - "../../App/interfaz:/srv/app:ro"
+volumes:
+  cache: {}
+

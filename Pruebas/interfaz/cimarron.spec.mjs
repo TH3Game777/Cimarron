@@ -1,3 +1,4 @@
+const BASE = 'http://127.0.0.1:' + (process.env.CIMARRON_TEST_UI || '18191');
 // Pruebas de la interfaz de Cimarrón. Fijan el comportamiento ya establecido: si una mejora cambia
 // algo de esto (incluida la apariencia, píxel a píxel), la prueba falla.
 import { test, expect } from '@playwright/test';
@@ -5,14 +6,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const interfaz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'App', 'interfaz');
+const interfaz = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'App', 'interfaz');
 
 // Solo se permite la red local: portadas y metadatos externos se bloquean para que todo sea repetible.
 async function nuevaPagina(browser, opciones = {}) {
   const context = await browser.newContext({ viewport: { width: 1400, height: 900 }, ...opciones });
   await context.route('**/*', (route) => {
-    const host = new URL(route.request().url()).origin;
-    return host === 'http://127.0.0.1:18191' ? route.continue() : route.abort();
+    const host = new URL(route.request().url()).hostname;
+    return new URL(route.request().url()).origin === BASE ? route.continue() : route.abort();
   });
   const page = await context.newPage();
   const errores = [];
@@ -25,7 +26,7 @@ const cancion = (page, key) => page.evaluate((k) => {
 const editar = (page, key, campos) => page.evaluate(([k, c]) => {
   Object.assign(window.__musicCatalogBridge.getSongs().find((x) => x.key === k), c); window.persist();
 }, [key, campos]);
-const api = (ruta, init) => fetch('http://127.0.0.1:18191/api' + ruta, init).then((r) => r.json());
+const api = (ruta, init) => fetch((BASE + '/api') + ruta, init).then((r) => r.json());
 
 test('la app carga sin errores y muestra el catálogo', async ({ browser }) => {
   const { page, errores, context } = await nuevaPagina(browser);

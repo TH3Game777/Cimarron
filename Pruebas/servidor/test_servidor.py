@@ -1,9 +1,9 @@
 """Pruebas automáticas del servidor de Cimarrón (catalog_api.py + catalog_db.py + video_stream.py).
 
 Arrancan los servicios reales en puertos libres con datos sintéticos en una carpeta temporal, así que
-no tocan tus datos ni necesitan Docker. Ejecutar desde la carpeta catalog-api:
+no tocan tus datos ni necesitan Docker. Ejecutar desde Público:
 
-    python -m unittest discover -s pruebas -v
+    python -m unittest discover -s Pruebas/servidor -v
 
 Fijan el comportamiento ya establecido: si una mejora futura cambia algo de esto, la prueba falla.
 """
@@ -46,16 +46,14 @@ class Servidor(unittest.TestCase):
             w.writerow(['e1', 'artista1 cancion 1', 'Canción 1', 'Artista 1', 'Álbum 1', '2026-11-20T15:00:00Z', '2026-11-20T15:03:00Z', 'counted', 'PC', 'DJ', '180'])
             w.writerow(['e2', 'artista1 cancion 1', 'Canción 1', 'Artista 1', 'Álbum 1', '2026-11-21T15:00:00Z', '2026-11-21T15:00:10Z', 'changed_before_20_percent', 'TV', 'aleatorio', '10'])
         cls.port, cls.vport = free_port(), free_port()
-        env = dict(os.environ, CIMARRON_ACTIVAR_20='1', CIMARRON_HOST='127.0.0.1', PYTHONDONTWRITEBYTECODE='1', CIMARRON_DATA=str(cls.data), CIMARRON_PORT=str(cls.port), CIMARRON_VIDEO_URL=f'http://127.0.0.1:{cls.vport}',
+        env = dict(os.environ, CIMARRON_BIND='127.0.0.1', CIMARRON_CATALOGO='sqlite', NO_PROXY='*', CIMARRON_DATA=str(cls.data), CIMARRON_PORT=str(cls.port), CIMARRON_VIDEO_URL=f'http://127.0.0.1:{cls.vport}',
                    CIMARRON_VIDEOS=str(cls.tmp / 'videos'), CIMARRON_CACHE=str(cls.tmp / 'cache'), CIMARRON_VIDEO_PORT=str(cls.vport))
         cls.procs = [subprocess.Popen([sys.executable, str(HERE / 'catalog_api.py')], cwd=HERE, env=env),
                      subprocess.Popen([sys.executable, str(HERE / 'video_stream.py')], cwd=HERE, env=env)]
         cls.base = f'http://127.0.0.1:{cls.port}/api'
         for _ in range(100):
             try:
-                with urllib.request.urlopen(cls.base + '/health', timeout=1) as health:
-                    health.read()
-                break
+                urllib.request.urlopen(cls.base + '/health', timeout=1); break
             except Exception:
                 time.sleep(0.1)
 
@@ -301,13 +299,11 @@ class Servidor(unittest.TestCase):
         before = self.catalog()
         p = self.procs[0]; p.terminate(); p.wait(5)
         (self.data / 'catalog.json').unlink()
-        env = dict(os.environ, CIMARRON_ACTIVAR_20='1', CIMARRON_HOST='127.0.0.1', PYTHONDONTWRITEBYTECODE='1', CIMARRON_DATA=str(self.data), CIMARRON_PORT=str(self.port), CIMARRON_VIDEO_URL=f'http://127.0.0.1:{self.vport}')
+        env = dict(os.environ, CIMARRON_BIND='127.0.0.1', CIMARRON_CATALOGO='sqlite', NO_PROXY='*', CIMARRON_DATA=str(self.data), CIMARRON_PORT=str(self.port), CIMARRON_VIDEO_URL=f'http://127.0.0.1:{self.vport}')
         self.procs[0] = subprocess.Popen([sys.executable, str(HERE / 'catalog_api.py')], cwd=HERE, env=env)
         for _ in range(100):
             try:
-                with urllib.request.urlopen(self.base + '/health', timeout=1) as health:
-                    health.read()
-                break
+                urllib.request.urlopen(self.base + '/health', timeout=1); break
             except Exception:
                 time.sleep(0.1)
         self.assertEqual(self.catalog(), before, 'SQLite es la fuente: el catálogo no depende de catalog.json')
@@ -388,44 +384,6 @@ class Almacen(unittest.TestCase):
         self.assertEqual(out.pop('songRevs'), c.pop('songRevs'))
         self.assertEqual(json.dumps(out, ensure_ascii=False), json.dumps(c, ensure_ascii=False))
         store.flush()
-
-    def test_bloqueo_temporal_al_reemplazar(self):
-        from unittest.mock import patch
-        target = self.tmp / 'catalog.json'
-        store = self.mod.Store(self.tmp / 'test.db', target)
-        catalog = self.sample()
-        store.save(catalog)
-        target.write_bytes(b'{}')
-        replace = os.replace
-        calls = []
-        def ocupado(tmp, dest):
-            self.assertEqual(target.read_bytes(), b'{}')
-            calls.append(1)
-            if len(calls) < 3:
-                error = PermissionError('lector temporal')
-                error.winerror = 5
-                raise error
-            return replace(tmp, dest)
-        with patch.object(self.mod.os, 'replace', side_effect=ocupado):
-            store.flush()
-        self.assertEqual(len(calls), 3)
-        self.assertEqual(json.loads(target.read_text(encoding='utf-8')), catalog)
-        self.assertFalse(list(self.tmp.glob('.catalog-*.tmp')))
-
-    def test_bloqueo_persistente_conserva_respaldo(self):
-        from unittest.mock import patch
-        target = self.tmp / 'catalog.json'
-        store = self.mod.Store(self.tmp / 'test.db', target)
-        store.save(self.sample())
-        target.write_bytes(b'{"rev":2}')
-        error = PermissionError('lector persistente')
-        error.winerror = 32
-        with patch.object(self.mod.os, 'replace', side_effect=error) as replace:
-            with self.assertRaises(PermissionError):
-                store.flush()
-            self.assertEqual(replace.call_count, 6)
-        self.assertEqual(target.read_bytes(), b'{"rev":2}')
-        self.assertFalse(list(self.tmp.glob('.catalog-*.tmp')))
 
     def test_migracion_y_exportacion(self):
         c = self.sample()

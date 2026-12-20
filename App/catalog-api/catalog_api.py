@@ -1,11 +1,3 @@
-# La copia de desarrollo no arranca con los datos de una instalación existente.
-if __name__ == '__main__':
-    import os
-    if os.environ.get('CIMARRON_ACTIVAR_20') != '1' or not all(
-        os.path.isabs(os.environ.get(k, '')) for k in ['CIMARRON_DATA']
-    ):
-        raise SystemExit('Cimarrón 2.0 inactivo. Consulta README.md para los ensayos aislados.')
-
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit,parse_qs,urlencode
@@ -161,8 +153,11 @@ def backup_catalog():
   backup_file(FILE,'catalog',BACKUP_INTERVAL_SECONDS)
   backup_file(PLAY_FILE,'plays',86400)
   backup_file(PLAY_CSV,'reproducciones',86400)
-  backup_store()
- except Exception:pass
+ except OSError:
+  print("No se pudo completar el respaldo de archivos auxiliares.",flush=True)
+ try:backup_store()
+ except Exception as error:
+  print("No se pudo respaldar SQLite:",type(error).__name__,flush=True)
 
 def backup_store():
  # Copia diaria y consistente de la base principal (API de respaldo de SQLite).
@@ -219,6 +214,9 @@ def open_store():
  try:
   store=catalog_store.Store(STORE_FILE,FILE)
   if store.is_empty() and FILE.exists():store.save(ensure_catalog_meta(json.loads(FILE.read_text(encoding='utf-8'))))  # migración automática
+  elif not store.is_empty():
+   # Recuperar al reiniciar una exportación interrumpida o bloqueada previamente.
+   store.schedule_export()
   STORE=store
  except Exception as error:
   print('Catálogo SQLite no disponible, se usa catalog.json:',error,flush=True);STORE=None
@@ -393,30 +391,10 @@ def atomic_json(path,data,prefix):
  finally:
   if os.path.exists(tmp):os.unlink(tmp)
 class H(BaseHTTPRequestHandler):
- def handle_one_request(self):
-  # Puede cerrarse un socket de espera antes de llegar la primera línea HTTP.
-  self.raw_requestline = None
-  try:
-   return super().handle_one_request()
-  except (ConnectionAbortedError, ConnectionResetError):
-   if self.raw_requestline is not None:
-    raise
-   self.close_connection = True
-
  def log_message(self,*a):pass
  def sendj(self,n,d):
   with LOCK:b=json.dumps(d,ensure_ascii=False,separators=(',',':')).encode()
-  # El cliente puede cerrar la vista con la respuesta ya en curso.
-  # Solo se tratan aquí fallos de escritura en el socket de destino.
-  try:
-   self.send_response(n)
-   self.send_header('Content-Type','application/json; charset=utf-8')
-   self.send_header('Content-Length',str(len(b)))
-   self.send_header('Cache-Control','no-store')
-   self.end_headers()
-   self.wfile.write(b)
-  except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
-   self.close_connection=True
+  self.send_response(n);self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(b)));self.send_header('Cache-Control','no-store');self.end_headers();self.wfile.write(b)
  def get_path(self):return urlsplit(self.path).path.rstrip('/')
  def valid_catalog(self):return self.get_path().endswith('/catalog')
  # Fuente de conciertos (2026-11-25): una sola clave para todos los equipos (vista-artista.js).
@@ -597,7 +575,9 @@ class H(BaseHTTPRequestHandler):
     if state_changed:chunk+=b'event: state\ndata: {}\n\n'
     self.wfile.write(chunk or b': ping\n\n');self.wfile.flush()
     if state_changed:time.sleep(0.05)
-  except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError,OSError):return
+  except (BrokenPipeError,ConnectionResetError,ConnectionAbortedError,OSError):
+   self.close_connection=True
+   return
  def do_HEAD(self):
   if self.get_path().endswith('/video'):return self.proxy_video(True)
   self.send_error(404)
@@ -981,6 +961,8 @@ def shutdown(*_):
  raise SystemExit(0)
 
 if __name__=='__main__':
+ from configuracion import validar
+ host=validar('api')
  import signal
  signal.signal(signal.SIGTERM,shutdown)
  open_store()
@@ -990,10 +972,7 @@ if __name__=='__main__':
  backup_catalog()
  try:CATALOG_REV=read_catalog()['rev']
  except Exception:pass
- try:
-  with ThreadingHTTPServer((os.environ.get('CIMARRON_HOST','127.0.0.1'),PORT),H) as server:
-   if PORT==0: print('CIMARRON_TEST_PORT='+str(server.server_port),flush=True)
-   server.serve_forever()
+ try:ThreadingHTTPServer((host,PORT),H).serve_forever()
  finally:
   flush_multiroom()
   if STORE is not None:STORE.flush()

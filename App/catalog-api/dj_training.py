@@ -11,14 +11,6 @@ Las canciones en "Por revisar" se pausan en el DJ hasta que el usuario las resue
 La escalada diaria solo avanza una vez por día (campo trainedOn), para que reiniciar el
 contenedor o ejecutar el entrenamiento a mano no cuente los días dos veces.
 """
-# La copia de desarrollo no arranca con los datos de una instalación existente.
-if __name__ == '__main__':
-    import os
-    if os.environ.get('CIMARRON_ACTIVAR_20') != '1' or not all(
-        os.path.isabs(os.environ.get(k, '')) for k in ['CIMARRON_DATA']
-    ):
-        raise SystemExit('Cimarrón 2.0 inactivo. Consulta README.md para los ensayos aislados.')
-
 import json, os, re, sqlite3, threading, time, tempfile, unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path

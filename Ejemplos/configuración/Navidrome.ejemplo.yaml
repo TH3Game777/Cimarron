@@ -1,0 +1,15 @@
+# Fragmento opcional. Conservar el estado de Navidrome separado del catálogo.
+services:
+  navidrome:
+    image: navidrome/navidrome:latest
+    entrypoint: ["/bin/sh", "/opt/esperar-mytube.sh"]
+    environment:
+      MYTUBE_MARKER: /music/.mytube-servidor
+      MYTUBE_EXPECTED: "${MARCA_ENSAYO:?Falta MARCA_ENSAYO}"
+    volumes:
+      - "../../App/herramientas/esperar-mytube.sh:/opt/esperar-mytube.sh:ro"
+      - "${MUSICA_ENSAYO:?Falta MUSICA_ENSAYO}:/music:ro"
+      - estado:/data
+volumes:
+  estado: {}
+

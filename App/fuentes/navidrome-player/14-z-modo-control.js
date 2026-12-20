@@ -1,5 +1,5 @@
   // ---- Modo control ---------------------------------------------------------
-  // Añadido 2026-12-11 (pedido del usuario): el iPhone de control («alfred-iphone») nunca reproduce
+  // Añadido 2026-12-11 (pedido de el usuario): el iPhone de la casa («alfred-iphone») nunca reproduce
   // audio; solo manda la reproducción a otros equipos de Cimarrón. La detección mira el nombre
   // guardado del equipo o el interruptor de Configuración (cimarronModoControlV1 = 'si' | 'no').
   var MODO_CONTROL_CLAVE = 'cimarronModoControlV1';

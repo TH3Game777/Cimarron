@@ -1,11 +1,3 @@
-# La copia de desarrollo no arranca con los datos de una instalación existente.
-if __name__ == '__main__':
-    import os
-    if os.environ.get('CIMARRON_ACTIVAR_20') != '1' or not all(
-        os.path.isabs(os.environ.get(k, '')) for k in ['CIMARRON_DATA', 'CIMARRON_VIDEOS', 'CIMARRON_CACHE']
-    ):
-        raise SystemExit('Cimarrón 2.0 inactivo. Consulta README.md para los ensayos aislados.')
-
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit,parse_qs
@@ -108,16 +100,6 @@ def firetv_cache_target(source):
  return CACHE/(digest+'.mp4')
 
 class Handler(BaseHTTPRequestHandler):
- def handle_one_request(self):
-  # Puede cerrarse un socket de espera antes de llegar la primera línea HTTP.
-  self.raw_requestline = None
-  try:
-   return super().handle_one_request()
-  except (ConnectionAbortedError, ConnectionResetError):
-   if self.raw_requestline is not None:
-    raise
-   self.close_connection = True
-
  def log_message(self,*args):pass
  def do_GET(self):self.serve(False)
  def do_HEAD(self):self.serve(True)
@@ -217,5 +199,7 @@ class Handler(BaseHTTPRequestHandler):
    except Exception:return self.fail(415,'No se pudo preparar una version compatible para Fire TV.')
   return self.send_path(path,head)
 
-if __name__ == '__main__':
-    ThreadingHTTPServer((os.environ.get('CIMARRON_HOST','127.0.0.1'), int(os.environ.get('CIMARRON_VIDEO_PORT','4535'))),Handler).serve_forever()
+if __name__=='__main__':
+ from configuracion import validar
+ host=validar('video')
+ ThreadingHTTPServer((host,int(os.environ.get('CIMARRON_VIDEO_PORT','4535'))),Handler).serve_forever()

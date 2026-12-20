@@ -1,15 +1,15 @@
 # Partes de navidrome-player.js
 
-El reproductor (`interfaz/navidrome-player.js`, 26 partes) se edita aquí, dividido por temas.
+El reproductor (`interfaz/navidrome-player.js`, ~5.400 líneas) se edita aquí, dividido por temas.
 Cada archivo es un tramo consecutivo del mismo código (todo vive dentro de una única función que
-empieza en la parte 01 y se cierra en la 15, con varios tramos numerados 14), así que las partes comparten variables y funciones.
+empieza en la parte 01 y se cierra en la 15), así que las partes comparten variables y funciones.
 
-Después de editar, ejecuta estos comandos desde la carpeta App.
+Después de editar:
 
     python herramientas/construir_reproductor.py
     python herramientas/sincronizar_versiones.py navidrome-player.js=AAAAMMDD-descripcion-vNN
 
-Las pruebas de la carpeta `Pruebas` en la raíz fallan si el archivo construido no coincide con estas partes.
+Las pruebas (`pruebas/`) fallan si el archivo construido no coincide con estas partes.
 
 | Parte | Contenido |
 |---|---|

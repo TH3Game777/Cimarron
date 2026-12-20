@@ -689,7 +689,7 @@
       start(d, 'Catálogo sincronizado: ' + (d.songs || []).length + ' canciones.');
     })
     .catch(function () {
-      return fetch('./catalogo-vacio.json', { cache: 'no-store' })
+      return fetch('./biblioteca-musical.json', { cache: 'no-store' })
         .then(function (r) {
           if (!r.ok) throw Error();
           return r.json();

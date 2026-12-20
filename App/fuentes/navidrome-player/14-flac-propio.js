@@ -1,4 +1,4 @@
-  // FLAC propio para televisores (empezado 2026-12-01, decisión del usuario: "FLAC con decodificador propio").
+  // FLAC propio para televisores (empezado 2026-12-01, decisión de el usuario: "FLAC con decodificador propio").
   // El Samsung (TVSnes) falla al decodificar muchos FLAC con su decodificador (PIPELINE_ERROR_DECODE /
   // INITIALIZATION_FAILED), pero el navegador sí los decodifica por su cuenta (decodeAudioData). Este módulo
   // lee el FLAC original por tramos (sin convertir nada) y lo decodifica en el navegador.

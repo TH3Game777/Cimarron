@@ -2,7 +2,7 @@
 set -u
 marker=${MYTUBE_MARKER:-/music/.mytube-servidor}
 app=${MYTUBE_APP:-/app/navidrome}
-expected=${MYTUBE_EXPECTED:?Falta el valor del marcador de disponibilidad}
+expected=${MYTUBE_EXPECTED:?Falta la marca esperada de la biblioteca}
 child=''
 stopping=0
 

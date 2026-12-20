@@ -1,5 +1,5 @@
 // Selector de destino (2026-12-11)
-// El equipo en «modo control» (el iPhone de control, «alfred-iphone») nunca reproduce audio: al pulsar
+// El equipo en «modo control» (el iPhone de la casa, «alfred-iphone») nunca reproduce audio: al pulsar
 // reproducir se abre esta ventana con los equipos de Cimarrón que están en línea para mandarles la
 // reproducción, solos o en multisala. No pide autorización: el equipo destino arranca solo y, si su
 // navegador bloquea el audio, muestra allí un único botón para habilitarlo (lo maneja multiroom).

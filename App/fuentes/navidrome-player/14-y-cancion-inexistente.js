@@ -1,5 +1,5 @@
   // Canciones inexistentes (añadido 2026-12-08, hilo "Revisar fallas de reproducción"). Módulo aparte: no cambia
-  // ninguna función existente. Tras reorganizar la colección (7 dic) quedaron en el catálogo canciones cuyo id ya
+  // ninguna función existente. Tras reorganizar la biblioteca (7 dic) quedaron en el catálogo canciones cuyo id ya
   // no existe en Navidrome: en vez del audio responde un JSON de error ("data not found"). Antes eso hacía
   // reintentar el FLAC, probar MP3 y, según el equipo, quedarse en ciclos (Android: 306 errores en un minuto;
   // TVSnes: 5 minutos pegado) o en silencio dentro de la sala. Ahora:

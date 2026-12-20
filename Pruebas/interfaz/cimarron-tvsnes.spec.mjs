@@ -1,3 +1,4 @@
+const BASE = 'http://127.0.0.1:' + (process.env.CIMARRON_TEST_UI || '18191');
 // El servidor y la sesión son ficticios. Se verifica la solicitud que hace el reproductor real.
 import { test, expect } from '@playwright/test';
 
@@ -17,7 +18,7 @@ async function abrir(browser, nombre, pantalla, userAgent = samsung) {
   const context = await browser.newContext({ userAgent, serviceWorkers: 'block' });
   await context.route('**/*', async (route) => {
     const url = new URL(route.request().url());
-    if (url.origin !== 'http://127.0.0.1:18191') return route.abort();
+    if (url.origin !== BASE) return route.abort();
     if (pantalla && url.pathname === '/' + pantalla) {
       return route.fulfill({ contentType: 'text/html', body: '<iframe src="/app/"></iframe>' });
     }

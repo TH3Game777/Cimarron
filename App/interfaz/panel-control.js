@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   var API = '/api/multiroom',
-    ALFRED_CLAVE = 'cimarronAlfredUrlV1',
+    ALFRED_CLAVE = 'cimarronAlfredUrlV2',
     ALFRED_POR_DEFECTO = '',
     MODO_CONTROL_CLAVE = 'cimarronModoControlV1',
     panel = null,
@@ -143,6 +143,11 @@
     }
   }
   function leerAlfred() {
+    if (!urlAlfred()) {
+      alfred.estado = 'sin-configurar';
+      alfred.datos = null;
+      return Promise.resolve();
+    }
     var url = urlAlfred(),
       control = typeof AbortController === 'function' ? new AbortController() : null,
       corte = control
@@ -150,13 +155,6 @@
             control.abort();
           }, 2500)
         : 0;
-    if (!url) {
-      if (corte) clearTimeout(corte);
-      alfred.estado = 'sin-acceso';
-      alfred.datos = null;
-      alfred.texto = 'Falta configurar el servicio.';
-      return Promise.resolve();
-    }
     return fetch(url + '/api/status', {
       cache: 'no-store',
       signal: control ? control.signal : undefined,
@@ -390,7 +388,9 @@
   function seccionAlfred() {
     var caja = tarjeta('Alfred', alfred.estado === 'ok' ? 'en línea' : 'sin datos'),
       url = urlAlfred();
-    if (alfred.estado === 'ok' && alfred.datos) {
+    if (!url) {
+      caja.appendChild(el('p', { class: 'cv-nota' }, 'Configura la dirección de Alfred para consultar su estado.'));
+    } else if (alfred.estado === 'ok' && alfred.datos) {
       var datos = alfred.datos,
         apps = Array.isArray(datos.apps) ? datos.apps : [];
       if (datos.parte && datos.parte.texto) {
@@ -427,11 +427,12 @@
     }
     var pie = el('div', { class: 'cv-acciones' });
     var abrir = el('a', { class: 'cv-btn', href: url, target: '_blank', rel: 'noopener' }, 'Abrir panel de Alfred');
-    pie.appendChild(abrir);
+    if (url) pie.appendChild(abrir);
     var configurar = el('button', { type: 'button', class: 'cv-btn' }, 'Cambiar dirección');
     configurar.addEventListener('click', function () {
       var nueva = window.prompt('Dirección de Alfred (sin barra final):', url);
-      if (!nueva) return;
+      if (nueva === null) return;
+      if (nueva.trim() && !/^https?:\/\/[^\s]+$/i.test(nueva.trim())) return avisar('Usa una dirección HTTP o HTTPS.');
       try {
         localStorage.setItem(ALFRED_CLAVE, String(nueva).trim().replace(/\/+$/, ''));
       } catch (_) {}

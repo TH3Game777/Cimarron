@@ -1,4 +1,4 @@
-  // Formato original (añadido 2026-11-26). Regla del usuario: todos los reproductores suenan con el archivo
+  // Formato original (añadido 2026-11-26). Regla de el usuario: todos los reproductores suenan con el archivo
   // original (FLAC), sin convertir. Solo si un equipo no puede abrir FLAC (el navegador dice que no lo
   // soporta, o falla al decodificarlo y el MP3 sí suena) ese equipo entra en excepción y recibe MP3. La
   // excepción se guarda en el propio equipo, se ve en Configuración y se puede quitar con "Volver a probar FLAC".
@@ -27,7 +27,7 @@
       return false;
     }
   }
-  // Llamada al fallar el audio (cambiada 2026-11-27 a pedido del usuario). Si falla el original por formato
+  // Llamada al fallar el audio (cambiada 2026-11-27 a pedido de el usuario). Si falla el original por formato
   // (código 3 o 4): 1) se reintenta el MISMO FLAC (en televisores "un solo FLAC" ese reintento ya lo hizo
   // 14-un-solo-flac.js); 2) si vuelve a fallar, se averigua el motivo (respuesta de Navidrome, cabecera del
   // archivo, error del navegador), se reporta a Estadísticas → "Fallos de FLAC" y solo entonces suena el MP3

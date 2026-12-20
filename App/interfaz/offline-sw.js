@@ -1,5 +1,5 @@
 'use strict';
-var CACHE='cimarron-shell-20261218-153949';
+var CACHE='cimarron-shell-2.0-m13-01';
 var SHELL = [
   './',
   './index.html',
@@ -19,7 +19,7 @@ var SHELL = [
   './profile-sync-enhancements.js?v=20261123-legible-v1',
   './playback-wake-lock.js?v=20261123-legible-v1',
   './mtv-play-all.js?v=20261206-paginacion-biblioteca-v1',
-  './navidrome-player.js?v=20261218-tvsnes-mp3-v1',
+  './navidrome-player.js?v=2.0-m13-01',
   './multiroom-player.js?v=20261211-sala-delegada-v3',
   './offline-playlists.js?v=20261127-flac-original-v1',
   './screen-lock.js?v=20261123-legible-v1',
@@ -39,7 +39,7 @@ var SHELL = [
   './letra-instrumental-al-guardar.js?v=20261126-instrumental-v1',
   './celular.css?v=20261202-iphone-v1',
   './celular-lista.css?v=20261202-lista-v1','./celular-lista.js?v=20261202-lista-v1',
-  './selector-destino.css?v=20261211-selector-destino-v1','./panel-control.css?v=20261211-panel-control-v1','./selector-destino.js?v=20261211-selector-destino-v1','./panel-control.js?v=20261211-panel-control-v1'
+  './selector-destino.css?v=20261211-selector-destino-v1','./panel-control.css?v=20261211-panel-control-v1','./selector-destino.js?v=20261211-selector-destino-v1','./panel-control.js?v=2.0-m13-01'
 ];
 self.addEventListener('install', function (event) {
   event.waitUntil(

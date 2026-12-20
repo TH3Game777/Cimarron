@@ -1,13 +1,14 @@
+const BASE = 'http://127.0.0.1:' + (process.env.CIMARRON_TEST_UI || '18191');
 // Pruebas del iPhone (añadidas 2026-12-02, fase 2): el celular fuera de salas consulta mucho menos al
 // servidor, pero las órdenes remotas le siguen llegando al instante y sigue apareciendo conectado.
 import { test, expect, devices } from '@playwright/test';
 
-const api = (ruta, init) => fetch('http://127.0.0.1:18191/api' + ruta, init).then((r) => r.json());
+const api = (ruta, init) => fetch((BASE + '/api') + ruta, init).then((r) => r.json());
 async function iphone(browser) {
   const context = await browser.newContext({ ...devices['iPhone 14'] });
   await context.route('**/*', (route) => {
-    const host = new URL(route.request().url()).origin;
-    return host === 'http://127.0.0.1:18191' ? route.continue() : route.abort();
+    const host = new URL(route.request().url()).hostname;
+    return new URL(route.request().url()).origin === BASE ? route.continue() : route.abort();
   });
   return { context, page: await context.newPage() };
 }
