@@ -1,0 +1,6 @@
+# Conservar las partes y el reproductor generado byte por byte.
+App/fuentes/navidrome-player/*.js -text
+App/interfaz/navidrome-player.js -text
+*.sh text eol=lf
+*.png binary
+*.woff2 binary

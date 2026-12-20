@@ -1,0 +1,14 @@
+/* Sobre lo que suena: tarjetas de artista y álbum bajo el reproductor. */
+.np-about{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:12px 0}
+.np-about[hidden],.np-about-card[hidden]{display:none}
+.np-about-card{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:start;padding:12px;border:1px solid var(--np-line,#294047);border-radius:10px;background:rgba(10,20,22,.72);color:#dfeee9}
+.np-about-card img,.np-about-ph{width:92px;height:92px;border-radius:8px;object-fit:cover;background:#13252a}
+.np-about-ph{display:grid;place-items:center;font-size:32px;color:var(--np-aqua,#62e5d6)}
+.np-about-card small{color:var(--np-aqua,#62e5d6);letter-spacing:.08em;font-size:10px}
+.np-about-card h4{margin:2px 0 4px;font-size:16px}
+.np-about-facts{margin:0 0 6px;color:#9fb9b5;font-size:12px}
+.np-about-text{margin:0;font-size:13px;line-height:1.45}
+.np-about-foot{margin:8px 0 0;font-size:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.np-about-foot button{padding:4px 10px;border:1px solid var(--np-line,#294047);border-radius:6px;background:#13252a;color:#dfeee9;cursor:pointer}
+.np-about-foot a{color:var(--np-sky,#62c9e8)}
+@media (max-width:520px){.np-about-card{grid-template-columns:64px 1fr}.np-about-card img,.np-about-ph{width:64px;height:64px}}

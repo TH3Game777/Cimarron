@@ -1,0 +1,870 @@
+/* Cimarrón · acabado "Cabina" (estilo Winamp pulido), aprobado por el usuario el 2026-11-23.
+   Solo apariencia: no cambia ningún comportamiento. Se carga después de todas las hojas de estilo y
+   gana por especificidad (html body #npPlayer …). Para volver al aspecto anterior basta con quitar
+   este archivo y cimarron-cabina.js de index.html. */
+
+@font-face {
+  font-family: 'Cimarron LCD';
+  src: url('./fuentes-letra/share-tech-mono.woff2') format('woff2');
+  font-display: swap;
+}
+
+:root {
+  --cab-deck: #0c171c;
+  --cab-screen: #050b0e;
+  --cab-edge: #21404a;
+  --cab-edge2: #2c4a54;
+  --cab-cyan: #65d4e3;
+  --cab-aqua: #66e6e0;
+  --cab-txt: #d8edf0;
+  --cab-dim: #8baeb3;
+  --cab-steel1: #1d2c33;
+  --cab-steel2: #0f191e;
+  --cab-lcd: 'Cimarron LCD', ui-monospace, Consolas, monospace;
+  --cab-cola: 300px;
+}
+
+/* ---------- Cabecera más baja ---------- */
+html body header.top.libraryHeader {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  min-height: 0;
+}
+html body header.top.libraryHeader .brandLogoButton {
+  width: 44px;
+  height: 44px;
+}
+html body header.top.libraryHeader .brandLogoButton img {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Fila: reproductor + cola ---------- */
+html body .cabina-fila {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 9px 10px 8px;
+  min-width: 0;
+}
+html body .cabina-fila > #npPlayer {
+  margin: 0;
+}
+html body .cabina-cola {
+  display: none;
+}
+@media (min-width: 900px) {
+  html body .cabina-fila.con-cola {
+    grid-template-columns: minmax(0, 1fr) var(--cab-cola);
+    align-items: stretch;
+  }
+  html body .cabina-fila.con-cola .cabina-cola {
+    display: block;
+    position: relative;
+    min-height: 260px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  :root {
+    --cab-cola: 260px;
+  }
+}
+
+/* ---------- Reproductor: una columna (pantalla, botones, letra) ---------- */
+html body #npPlayer.np-player {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--cab-edge);
+  border-radius: 14px;
+  background: var(--cab-deck);
+  box-shadow: inset 0 1px 0 #ffffff0d;
+}
+html body #npPlayer .np-deck {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'pantalla pantalla' 'botones aqui';
+  align-items: center;
+  gap: 8px;
+}
+html body #npPlayer .np-screen {
+  grid-area: pantalla;
+  position: relative;
+  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr) 100px;
+  padding: 9px 12px 8px;
+  border: 1px solid #1a333c;
+  border-radius: 10px;
+  background: var(--cab-screen);
+  box-shadow:
+    inset 0 0 0 1px #000,
+    inset 0 8px 24px #000a;
+}
+html body #npPlayer .np-screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(0deg, #ffffff05 0 1px, transparent 1px 3px);
+}
+html body #npPlayer .np-viz {
+  height: 32px;
+  max-width: 170px;
+}
+html body #npPlayer .np-viz i {
+  width: 8px;
+  border-radius: 0;
+  background: linear-gradient(0deg, #2aa6c0, var(--cab-aqua));
+  box-shadow: 0 -2px 0 #e8ffffcc;
+}
+html body #npPlayer .np-clock {
+  font: 400 30px/1 var(--cab-lcd);
+  letter-spacing: 0.06em;
+  color: var(--cab-aqua);
+  text-shadow: 0 0 10px #55cce088;
+  font-variant-numeric: tabular-nums;
+}
+html body #npPlayer .np-trackname .np-track-title {
+  font-size: 16px;
+}
+html body #npPlayer .np-seekline span {
+  font: 12px var(--cab-lcd);
+  color: var(--cab-dim);
+}
+/* Carátula con un disco que asoma mientras suena */
+html body #npPlayer .np-artwork {
+  width: 78px;
+  height: 78px;
+  justify-self: start;
+  overflow: visible;
+  border-color: #3b7385;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #2b5f70, #0f2a33);
+  color: var(--cab-aqua);
+  box-shadow: 4px 0 10px #000a;
+  z-index: 0;
+}
+html body #npPlayer .np-artwork img {
+  position: relative;
+  z-index: 1;
+  border-radius: 7px;
+}
+html body #npPlayer .np-artwork #npArtworkPlaceholder {
+  position: relative;
+  z-index: 1;
+}
+html body #npPlayer .np-artwork::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #0b0f12 0 2px, #182227 2px 4px);
+  box-shadow: inset 0 0 0 26px transparent;
+  z-index: -1;
+  transition: transform 0.6s ease;
+}
+html body #npPlayer .np-artwork::after {
+  content: '';
+  position: absolute;
+  top: 31px;
+  left: 31px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cab-cyan);
+  z-index: -1;
+  transition: transform 0.6s ease;
+}
+html body #npPlayer.is-playing .np-artwork::before,
+html body #npPlayer.is-playing .np-artwork::after {
+  transform: translateX(22px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html body #npPlayer.is-playing .np-artwork::before {
+    animation: cabina-disco 3s linear infinite;
+  }
+}
+@keyframes cabina-disco {
+  from {
+    transform: translateX(22px) rotate(0);
+  }
+  to {
+    transform: translateX(22px) rotate(360deg);
+  }
+}
+
+/* ---------- Botones: un solo estilo, en grupos como Winamp ---------- */
+html body #npPlayer .np-controls {
+  grid-area: botones;
+  flex-wrap: wrap;
+  gap: 3px;
+  row-gap: 6px;
+  min-width: 0;
+}
+html body #npPlayer .np-controls > button,
+html body #npPlayer .np-controls > .mr-open {
+  flex: 0 0 auto !important;
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border: 1px solid var(--cab-edge2) !important;
+  border-radius: 6px !important;
+  background: linear-gradient(180deg, var(--cab-steel1), var(--cab-steel2)) !important;
+  color: var(--cab-cyan) !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff14,
+    0 1px 0 #000 !important;
+  font-size: 15px;
+  position: relative;
+}
+html body #npPlayer .np-controls > button:hover:not(:disabled) {
+  color: #e8ffff !important;
+  border-color: #3f6c79 !important;
+}
+html body #npPlayer .np-controls > button:active:not(:disabled) {
+  background: linear-gradient(180deg, var(--cab-steel2), var(--cab-steel1)) !important;
+  box-shadow: inset 0 1px 3px #000 !important;
+}
+html body #npPlayer .np-controls > button:disabled {
+  opacity: 0.45;
+}
+html body #npPlayer .np-controls > button.np-play {
+  width: 50px !important;
+  min-width: 50px !important;
+  border-color: #5fd0e0 !important;
+  background: linear-gradient(180deg, #3fb6c9, #1f6f84) !important;
+  color: #031a21 !important;
+}
+/* Separaciones entre grupos: transporte | cola y modo | esta canción | equipos */
+html body #npPlayer .np-controls > #npQueue,
+html body #npPlayer .np-controls > #npAddPlaylist,
+html body #npPlayer .np-controls > #npMultiroom {
+  margin-left: 9px;
+}
+/* Botón activo: lucecita debajo */
+html body #npPlayer .np-controls > button.is-active,
+html body #npPlayer .np-controls > button.is-favorite,
+html body #npPlayer .np-controls > button.is-excluded,
+html body #npPlayer .np-controls > button[aria-pressed='true'] {
+  color: var(--cab-aqua) !important;
+  box-shadow:
+    inset 0 0 0 1px #66e6e077,
+    0 0 10px #55cce044 !important;
+}
+html body #npPlayer .np-controls > button.is-active::after,
+html body #npPlayer .np-controls > button.is-favorite::after,
+html body #npPlayer .np-controls > button.is-excluded::after,
+html body #npPlayer .np-controls > button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 12px;
+  height: 2px;
+  margin-left: -6px;
+  border-radius: 1px;
+  background: var(--cab-aqua);
+  box-shadow: 0 0 6px var(--cab-aqua);
+}
+html body #npPlayer .np-controls .np-icon,
+html body #npPlayer .np-controls .np-lock-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* Íconos propios (dibujados con máscara: no se toca el contenido de los botones) */
+html body #npPlayer .np-controls > #npQueue .np-icon,
+html body #npPlayer .np-controls > #npVideo .np-icon,
+html body #npPlayer .np-controls > #npMultiroom svg {
+  display: none;
+}
+html body #npPlayer .np-controls > #npAddPlaylist,
+html body #npPlayer .np-controls > #npTaste {
+  font-size: 0;
+}
+html body #npPlayer .np-controls > #npQueue::before,
+html body #npPlayer .np-controls > #npAddPlaylist::before,
+html body #npPlayer .np-controls > #npTaste::before,
+html body #npPlayer .np-controls > #npVideo::before,
+html body #npPlayer .np-controls > #npMultiroom::before,
+html body #npPlayer .np-play-here::before {
+  content: '';
+  display: block;
+  width: 19px;
+  height: 19px;
+  background: currentColor;
+  -webkit-mask: var(--cab-icono) center / contain no-repeat;
+  mask: var(--cab-icono) center / contain no-repeat;
+}
+html body #npPlayer .np-controls > #npQueue {
+  --cab-icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 6h11M10 12h11M10 18h11M4 12h2M4 18h2'/%3E%3Cpath d='M3 3.5 7.5 6 3 8.5z' fill='%23000'/%3E%3C/svg%3E");
+}
+html body #npPlayer .np-controls > #npAddPlaylist {
+  --cab-icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h12M3 12h12M3 18h7M18 13v8M14 17h8'/%3E%3C/svg%3E");
+}
+html body #npPlayer .np-controls > #npTaste {
+  --cab-icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='2.4'/%3E%3Cpath d='M8 12a4 4 0 0 1 4-4M4.5 4.5l15 15'/%3E%3C/svg%3E");
+}
+html body #npPlayer .np-controls > #npVideo {
+  --cab-icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='7' width='19' height='13.5' rx='3'/%3E%3Cpath d='m8 2.5 4 4.5 4-4.5'/%3E%3Cpath d='M10 10.5v6.5l5.5-3.25z' fill='%23000'/%3E%3C/svg%3E");
+}
+html body #npPlayer .np-controls > #npMultiroom {
+  --cab-icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='1.5' y='5' width='5.5' height='14' rx='1.5'/%3E%3Ccircle cx='4.25' cy='14.5' r='1.4'/%3E%3Crect x='17' y='5' width='5.5' height='14' rx='1.5'/%3E%3Ccircle cx='19.75' cy='14.5' r='1.4'/%3E%3Cpath d='M9.5 8.5a5 5 0 0 1 0 7M14.5 8.5a5 5 0 0 0 0 7'/%3E%3C/svg%3E");
+}
+html body #npPlayer .np-play-here {
+  --cab-icono: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='2.5' width='9' height='19' rx='2'/%3E%3Cpath d='M9 18h1M17 9.5a3.5 3.5 0 0 1 0 5M19.5 7a7 7 0 0 1 0 10'/%3E%3C/svg%3E");
+}
+
+/* ---------- "Reproducir aquí" como botón; sin la franja de estado ---------- */
+html body #npPlayer .np-live-row {
+  grid-area: aqui;
+  align-self: start;
+}
+html body #npPlayer .np-live-row .np-live-now-playing {
+  display: none !important;
+}
+html body #npPlayer .np-play-here {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  margin: 0;
+  padding: 0 11px;
+  border: 1px solid var(--cab-edge2);
+  border-radius: 6px;
+  background: linear-gradient(180deg, var(--cab-steel1), var(--cab-steel2));
+  color: var(--cab-cyan);
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+html body #npPlayer .np-play-here input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+html body #npPlayer .np-play-here:has(input:checked) {
+  color: var(--cab-aqua);
+  box-shadow:
+    inset 0 0 0 1px #66e6e077,
+    0 0 10px #55cce044;
+}
+html body #npPlayer .np-play-here:has(input:disabled) {
+  opacity: 0.45;
+  cursor: default;
+}
+html body #npPlayer .np-play-here span::after {
+  content: '';
+}
+
+/* ---------- Foco grande para el control remoto (Fire TV, TV, Echo Show) ---------- */
+html body #npPlayer button:focus-visible,
+html body #npPlayer .np-play-here:focus-within,
+html body .cabina-cola button:focus-visible,
+html body #browseNav .browseNavItem:focus-visible,
+html body header.top.libraryHeader .brandLogoButton:focus-visible {
+  outline: 3px solid var(--cab-aqua) !important;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 7px #66e6e033 !important;
+}
+
+/* ---------- Letra debajo del reproductor (mismo resaltado de siempre) ---------- */
+html body #npPlayer .np-lyrics {
+  height: 230px;
+  min-height: 0;
+  border: 1px solid #1a333c;
+  border-radius: 10px;
+  background: var(--cab-screen);
+}
+html body #npPlayer .np-lyrics::before {
+  width: 3px;
+  background: var(--cab-aqua);
+}
+@media (max-width: 760px) {
+  html body #npPlayer .np-lyrics {
+    height: 260px;
+  }
+}
+
+/* ---------- Columna de la cola (solo en pantallas anchas) ---------- */
+html body .cabina-cola-panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--cab-edge);
+  border-radius: 14px;
+  background: var(--cab-deck);
+  color: var(--cab-txt);
+  overflow: hidden;
+}
+html body .cabina-cola-cabeza {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 14px;
+  border-bottom: 1px solid #11262d;
+}
+html body .cabina-cola-cabeza h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+html body .cabina-cola-cabeza span {
+  font: 12px var(--cab-lcd);
+  color: var(--cab-dim);
+}
+html body .cabina-cola-nota {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--cab-dim);
+}
+html body .cabina-cola-lista {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  overflow-y: auto;
+}
+html body .cabina-cola-fila {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 8px;
+  border-radius: 8px;
+}
+html body .cabina-cola-fila:hover,
+html body .cabina-cola-fila:focus-within {
+  background: #0f2229;
+}
+html body .cabina-cola-fila.actual {
+  background: #0d2a33;
+  box-shadow: inset 3px 0 0 var(--cab-aqua);
+}
+html body .cabina-cola-fila.actual strong {
+  color: var(--cab-aqua);
+}
+html body .cabina-cola-pos {
+  font: 12px var(--cab-lcd);
+  color: var(--cab-dim);
+  text-align: center;
+}
+html body .cabina-cola-fila strong,
+html body .cabina-cola-fila small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html body .cabina-cola-fila strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+html body .cabina-cola-fila small {
+  font-size: 12px;
+  color: var(--cab-dim);
+}
+html body .cabina-cola-sep {
+  padding: 8px 8px 4px;
+  font: 11px var(--cab-lcd);
+  letter-spacing: 0.08em;
+  color: var(--cab-dim);
+}
+html body .cabina-cola-acciones {
+  display: flex;
+  gap: 3px;
+  opacity: 0;
+}
+html body .cabina-cola-fila:hover .cabina-cola-acciones,
+html body .cabina-cola-fila:focus-within .cabina-cola-acciones {
+  opacity: 1;
+}
+html body .cabina-cola-acciones button {
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--cab-edge2);
+  border-radius: 5px;
+  background: linear-gradient(180deg, var(--cab-steel1), var(--cab-steel2));
+  color: var(--cab-cyan);
+  font-size: 13px;
+  cursor: pointer;
+}
+html body .cabina-cola-acciones button + button {
+  color: #ff9eaa;
+}
+@media (hover: none) {
+  html body .cabina-cola-acciones {
+    opacity: 1;
+  }
+}
+/* La ventana original de la cola sigue existiendo: en pantallas anchas queda abierta pero invisible,
+   solo para que la columna copie lo que muestra. */
+html body #npQueueDialog.cabina-espejo {
+  position: fixed !important;
+  inset: auto !important;
+  left: -10000px !important;
+  top: 0 !important;
+  width: 300px;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* ---------- Pestañas y tabla ---------- */
+html body #browseNav.libraryNav {
+  margin-top: 4px;
+}
+html body #songsView .table-head,
+html body #songsView #list {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Ajustes finos por tamaño de pantalla ---------- */
+/* La carátula es la "funda": el disco queda detrás y asoma a la derecha mientras suena. */
+html body #npPlayer .np-artwork {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html body #npPlayer .np-artwork #npArtworkPlaceholder,
+html body #npPlayer .np-artwork img {
+  box-sizing: border-box;
+  width: 78px;
+  height: 78px;
+  border: 1px solid #3b7385;
+  border-radius: 8px;
+  box-shadow: 4px 0 10px #000a;
+}
+html body #npPlayer .np-artwork #npArtworkPlaceholder {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #2b5f70, #0f2a33);
+}
+html body #npPlayer .np-artwork #npArtworkPlaceholder[hidden] {
+  display: none;
+}
+/* "Reproducir aquí" se muestra corto; el texto completo queda en la ayuda del botón. */
+html body #npPlayer .np-play-here span {
+  display: none;
+}
+html body #npPlayer .np-play-here::after {
+  content: 'Aquí';
+}
+html body .cabina-cola-cabeza h2,
+html body .cabina-cola-cabeza span {
+  white-space: nowrap;
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  :root {
+    --cab-cola: 240px;
+  }
+  html body #npPlayer .np-controls > button,
+  html body #npPlayer .np-controls > .mr-open {
+    width: 32px !important;
+    min-width: 32px !important;
+  }
+  html body #npPlayer .np-controls > button.np-play {
+    width: 42px !important;
+    min-width: 42px !important;
+  }
+  html body #npPlayer .np-play-here {
+    padding: 0 8px;
+  }
+  html body #npPlayer .np-controls > #npQueue,
+  html body #npPlayer .np-controls > #npAddPlaylist,
+  html body #npPlayer .np-controls > #npMultiroom {
+    margin-left: 6px;
+  }
+  html body .cabina-cola-cabeza {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  html body .cabina-cola-cabeza h2 {
+    font-size: 14px;
+  }
+  html body .cabina-cola-cabeza span {
+    font-size: 11px;
+  }
+}
+@media (max-width: 899px) {
+  html body #npPlayer .np-deck {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'pantalla' 'botones' 'aqui';
+  }
+  html body #npPlayer .np-live-row {
+    justify-self: start;
+  }
+}
+@media (max-width: 520px) {
+  html body #npPlayer .np-screen {
+    grid-template-columns: minmax(0, 1fr) 86px;
+    column-gap: 8px;
+  }
+  html body #npPlayer .np-clock {
+    font-size: 24px;
+  }
+  html body #npPlayer .np-viz {
+    max-width: 110px;
+  }
+  html body #npPlayer .np-artwork,
+  html body #npPlayer .np-artwork #npArtworkPlaceholder,
+  html body #npPlayer .np-artwork img {
+    width: 66px;
+    height: 66px;
+  }
+  html body #npPlayer .np-artwork::before {
+    width: 58px;
+    height: 58px;
+  }
+  html body #npPlayer .np-artwork::after {
+    top: 25px;
+    left: 25px;
+  }
+  html body #npPlayer.is-playing .np-artwork::before,
+  html body #npPlayer.is-playing .np-artwork::after {
+    transform: translateX(14px);
+  }
+}
+
+/* =====================  Ronda 2 (2026-11-23): pulido en pantallas grandes  ===================== */
+/* Aprovecha el ancho de monitores grandes (antes se quedaba en 1440 px con mucho borde vacío). */
+@media (min-width: 1600px) {
+  html body .shell {
+    max-width: 1840px;
+  }
+  :root {
+    --cab-cola: 360px;
+  }
+}
+
+/* "Aquí" pegado a los demás botones, no al otro extremo */
+@media (min-width: 900px) {
+  html body #npPlayer .np-deck {
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 9px;
+  }
+  html body #npPlayer .np-live-row {
+    justify-self: start;
+  }
+}
+
+/* Letra: centrada, más grande y con barra de desplazamiento discreta (también cuando no está sincronizada) */
+html body #npPlayer .np-lyrics {
+  padding: 12px 16px;
+}
+html body #npPlayer .np-lyrics #npLyrics {
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.55;
+  scrollbar-width: thin;
+  scrollbar-color: #2c4a54 transparent;
+  -webkit-mask: linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  mask: linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent);
+}
+html body #npPlayer .np-lyrics #npLyrics::-webkit-scrollbar {
+  width: 6px;
+}
+html body #npPlayer .np-lyrics #npLyrics::-webkit-scrollbar-thumb {
+  background: #2c4a54;
+  border-radius: 3px;
+}
+html body #npPlayer .np-lyrics #npLyrics::-webkit-scrollbar-button {
+  display: none;
+}
+html body #npPlayer .np-lyric-line {
+  padding: 3px 8px;
+}
+html body #npPlayer .np-lyric-plain {
+  color: #c6e2e6;
+}
+html body #npPlayer .np-lyrics.is-instrumental #npLyrics,
+html body #npPlayer #npLyrics.is-instrumental {
+  -webkit-mask: none;
+  mask: none;
+}
+@media (min-width: 1600px) {
+  html body #npPlayer .np-lyrics {
+    height: 300px;
+  }
+  html body #npPlayer .np-lyrics #npLyrics {
+    font-size: 18px;
+  }
+}
+
+/* Cola corta o vacía: carátula grande y el aviso del reproductor (por ejemplo, modo DJ) */
+html body .cabina-cola-portada {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 12px 18px 18px;
+  text-align: center;
+}
+html body .cabina-cola-portada[hidden] {
+  display: none;
+}
+html body .cabina-cola-portada img {
+  width: min(100%, 220px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid #3b7385;
+  border-radius: 10px;
+  box-shadow:
+    0 10px 30px #000a,
+    0 0 0 6px #0f2229;
+}
+html body .cabina-cola-portada img[hidden] {
+  display: none;
+}
+html body .cabina-cola-portada p {
+  margin: 0;
+  max-width: 30ch;
+  font-size: 13px;
+  color: var(--cab-dim);
+}
+html body .cabina-cola-lista.corta {
+  flex: 0 0 auto;
+}
+
+/* Pestañas de la biblioteca con el mismo acabado */
+html body #browseNav.libraryNav {
+  gap: 4px;
+  padding-bottom: 0;
+  border-bottom: 1px solid var(--cab-edge);
+}
+html body #browseNav .browseNavItem {
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 9px 9px 0 0;
+  background: transparent;
+  color: var(--cab-dim);
+  font-weight: 500;
+  box-shadow: none;
+}
+html body #browseNav .browseNavItem:hover {
+  color: var(--cab-txt);
+  background: #0c1a20;
+}
+html body #browseNav .browseNavItem.active {
+  background: var(--cab-deck);
+  color: var(--cab-txt);
+  border-color: var(--cab-edge);
+  box-shadow: inset 0 2px 0 var(--cab-aqua);
+  font-weight: 600;
+}
+
+/* Filtros: un solo tamaño de píldora y el mismo estado activo */
+html body #unifiedSongFilters .songCollection,
+html body #unifiedSongFilters .filter {
+  padding: 7px 12px;
+  border: 1px solid var(--cab-edge2);
+  border-radius: 999px;
+  background: var(--cab-steel2);
+  color: var(--cab-dim);
+  font-size: 13px;
+  font-weight: 500;
+}
+html body #unifiedSongFilters .songCollection:hover,
+html body #unifiedSongFilters .filter:hover {
+  color: var(--cab-txt);
+  border-color: #3f6c79;
+}
+html body #unifiedSongFilters .songCollection.active,
+html body #unifiedSongFilters .filter.active {
+  background: #123238;
+  color: var(--cab-aqua);
+  border-color: #66e6e077;
+  font-weight: 600;
+}
+html body #unifiedSongFilters .songCollection:focus-visible,
+html body #unifiedSongFilters .filter:focus-visible {
+  outline: 3px solid var(--cab-aqua);
+  outline-offset: 2px;
+}
+
+/* =====================  Ronda 3 (2026-11-25): modo liviano para televisores  ===================== */
+/* cimarron-cabina.js marca html.cabina-tv en Samsung (Tizen), LG (webOS), Fire TV y similares.
+   Sus navegadores tienen poca potencia gráfica: se quitan máscaras, capas superpuestas, sombras con
+   brillo y animaciones decorativas, y las barras de desplazamiento quedan fijas para que nada salte. */
+html.cabina-tv {
+  overflow-y: scroll;
+}
+html.cabina-tv body #npPlayer .np-screen::after {
+  display: none;
+}
+html.cabina-tv body #npPlayer .np-screen {
+  box-shadow: none;
+}
+html.cabina-tv body #npPlayer .np-lyrics #npLyrics {
+  -webkit-mask: none;
+  mask: none;
+  scrollbar-width: none;
+}
+html.cabina-tv body #npPlayer .np-lyrics #npLyrics::-webkit-scrollbar,
+html.cabina-tv body .cabina-cola-lista::-webkit-scrollbar {
+  display: none;
+}
+html.cabina-tv body .cabina-cola-lista {
+  scrollbar-width: none;
+}
+html.cabina-tv body #npPlayer .np-clock {
+  text-shadow: none;
+}
+html.cabina-tv body #npPlayer .np-viz i {
+  box-shadow: none;
+}
+html.cabina-tv body #npPlayer .np-artwork::before,
+html.cabina-tv body #npPlayer .np-artwork::after {
+  display: none;
+}
+html.cabina-tv body #npPlayer .np-artwork #npArtworkPlaceholder,
+html.cabina-tv body #npPlayer .np-artwork img,
+html.cabina-tv body .cabina-cola-portada img {
+  box-shadow: none;
+}
+html.cabina-tv body #npPlayer .np-controls > button,
+html.cabina-tv body #npPlayer .np-controls > .mr-open {
+  box-shadow: none !important;
+  transition: none !important;
+}
+html.cabina-tv body #npPlayer .np-controls > button.is-active,
+html.cabina-tv body #npPlayer .np-controls > button.is-favorite,
+html.cabina-tv body #npPlayer .np-controls > button.is-excluded,
+html.cabina-tv body #npPlayer .np-controls > button[aria-pressed='true'],
+html.cabina-tv body #npPlayer .np-play-here {
+  box-shadow: inset 0 0 0 1px #66e6e077 !important;
+}
+html.cabina-tv body #npPlayer .np-controls > button.is-active::after,
+html.cabina-tv body #npPlayer .np-controls > button.is-favorite::after,
+html.cabina-tv body #npPlayer .np-controls > button.is-excluded::after,
+html.cabina-tv body #npPlayer .np-controls > button[aria-pressed='true']::after {
+  box-shadow: none;
+}
+html.cabina-tv body #npPlayer button:focus-visible,
+html.cabina-tv body .cabina-cola button:focus-visible,
+html.cabina-tv body #browseNav .browseNavItem:focus-visible,
+html.cabina-tv body header.top.libraryHeader .brandLogoButton:focus-visible {
+  box-shadow: none !important;
+}
+html.cabina-tv body #browseNav .browseNavItem,
+html.cabina-tv body #unifiedSongFilters .songCollection,
+html.cabina-tv body #unifiedSongFilters .filter {
+  transition: none;
+}

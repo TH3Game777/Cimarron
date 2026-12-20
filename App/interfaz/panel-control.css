@@ -1,0 +1,173 @@
+/* Pestaña «Control» (2026-12-11). */
+.controlView {
+  padding: 4px 0 40px;
+}
+.control-abierto .toolbar,
+.control-abierto #songCollections {
+  display: none;
+}
+.cv-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 4px 0 14px;
+}
+.cv-kicker {
+  color: #70d6e9;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  font-weight: 700;
+}
+.cv-head h2 {
+  margin: 3px 0 4px;
+  font-size: 24px;
+}
+.cv-sub {
+  margin: 0;
+  color: #9db9c0;
+  font-size: 13px;
+}
+.cv-sub.error {
+  color: #ffad85;
+}
+.cv-acciones {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 7px 13px;
+  border-radius: 9px;
+  border: 1px solid #31515a;
+  background: #173039;
+  color: #cdecf2;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.cv-btn:hover {
+  border-color: #4b8b96;
+}
+.cv-cuerpo {
+  display: grid;
+  gap: 12px;
+}
+.cv-tarjeta {
+  border: 1px solid #263d42;
+  border-radius: 12px;
+  background: #14201f;
+  padding: 12px 14px 14px;
+}
+.cv-tarjeta-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.cv-tarjeta-head h3 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+.cv-chip {
+  font-size: 11px;
+  color: #ffe6a7;
+  border: 1px solid #5c4f26;
+  border-radius: 999px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+.cv-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+  border-top: 1px solid #203437;
+}
+.cv-fila:first-of-type {
+  border-top: 0;
+}
+.cv-fila.fuera {
+  opacity: 0.55;
+}
+.cv-fila-datos {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.cv-fila-nombre {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cv-fila-detalle {
+  font-size: 12px;
+  color: #9db9c0;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cv-fila-error {
+  flex: 1 1 100%;
+  font-size: 12px;
+  color: #ffad85;
+}
+.cv-mini {
+  display: flex;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+.cv-mini-btn {
+  width: 38px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid #31515a;
+  background: #173039;
+  color: #cdecf2;
+  font-size: 15px;
+  cursor: pointer;
+}
+.cv-mini-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.cv-fila .sd-aviso,
+.cv-nota {
+  color: #9db9c0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  margin: 6px 0;
+}
+.cv-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  cursor: pointer;
+  margin-top: 6px;
+}
+.cv-switch input {
+  width: 20px;
+  height: 20px;
+  accent-color: #68ccea;
+}
+@media (max-width: 760px) {
+  .cv-head h2 {
+    font-size: 21px;
+  }
+  .cv-mini-btn {
+    width: 42px;
+    height: 38px;
+  }
+}

@@ -1,0 +1,41 @@
+/* Vista artista y álbum dentro de la columna de la cola (vista-artista.js). Se carga después de la Cabina. */
+html body .cabina-cola-cabeza { position: relative; padding-right: 50px; }
+html body .cabina-cola-cabeza .va-titulo { display: none; }
+html body .va-boton {
+  position: absolute; top: 50%; right: 10px; transform: translateY(-50%);
+  width: 32px; height: 32px; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--cab-edge, #294047); border-radius: 50%;
+  background: transparent; color: var(--cab-dim, #9fb9b5); cursor: pointer;
+}
+html body .va-boton svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+html body .va-boton:hover:not(:disabled), html body .va-boton:focus-visible { color: var(--cab-aqua, #62e5d6); border-color: var(--cab-aqua, #62e5d6); }
+html body .va-boton[aria-pressed='true'],
+html body .va-boton[aria-pressed='true']:hover:not(:disabled),
+html body .va-boton[aria-pressed='true']:focus-visible { color: #071315; background: var(--cab-aqua, #62e5d6); border-color: var(--cab-aqua, #62e5d6); }
+html body .va-boton:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Modo artista: se oculta lo de la cola (sigue actualizándose por debajo) y se muestra la vista. */
+html body .va-modo-artista .cabina-cola-cabeza > h2:not(.va-titulo),
+html body .va-modo-artista .cabina-cola-cabeza > span,
+html body .va-modo-artista > .cabina-cola-nota,
+html body .va-modo-artista > .cabina-cola-lista,
+html body .va-modo-artista > .cabina-cola-portada { display: none !important; }
+html body .va-modo-artista .cabina-cola-cabeza .va-titulo { display: block; }
+html body .va-vista { flex: 1; min-height: 0; overflow-y: auto; padding: 10px; scrollbar-width: thin; }
+html body .va-vista[hidden] { display: none; }
+html body .va-vista .np-about { grid-template-columns: minmax(0, 1fr); margin: 0 0 10px; gap: 10px; }
+html body .va-vista .np-about-card { grid-template-columns: 64px 1fr; padding: 10px; }
+html body .va-vista .np-about-card img, html body .va-vista .np-about-ph { width: 64px; height: 64px; }
+
+/* Conciertos */
+html body .va-conciertos { display: block; margin: 0 0 12px; }
+html body .va-conciertos[hidden] { display: none; }
+html body .va-conciertos .va-nivel { margin: 10px 0 4px; font-size: 11px; letter-spacing: 0.06em; color: var(--np-aqua, #62e5d6); text-transform: uppercase; }
+html body .va-conciertos .va-nota { margin: 4px 0; font-size: 13px; color: #9fb9b5; }
+html body .va-conciertos button { padding: 4px 10px; border: 1px solid var(--np-line, #294047); border-radius: 6px; background: #13252a; color: #dfeee9; cursor: pointer; font-size: 12px; }
+html body .va-evento { display: grid; gap: 1px; padding: 6px 8px; margin: 0 0 4px; border-left: 2px solid var(--np-line, #294047); color: #dfeee9; text-decoration: none; font-size: 13px; }
+html body a.va-evento[href]:hover { border-left-color: var(--np-aqua, #62e5d6); background: rgba(98, 229, 214, 0.06); }
+html body .va-evento b { font-weight: 600; }
+html body .va-evento span { color: #9fb9b5; font-size: 12px; }
+html body .va-config { max-width: 460px; }
+html body .va-config label { display: grid; gap: 4px; margin: 10px 0; }

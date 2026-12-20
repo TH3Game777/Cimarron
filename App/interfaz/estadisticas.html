@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101512">
+<title>Estadísticas · Cimarrón</title>
+<link rel="icon" type="image/png" sizes="32x32" href="./cimarron-icon-32.png?v=20261119-cimarron-v1">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #101512; --panel: #171e19; --line: #29352c;
+  --muted: #9ba89e; --text: #edf4ee; --aqua: #73e1dc;
+  --bar: #2fa39d;      /* serie única, validada contra la superficie oscura */
+  --bar-hover: #3dbab3;
+  --grid: #243027;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(ellipse at 70% -15%, #1c3140 0, transparent 42%), var(--bg);
+  color: var(--text); font: 15px/1.5 'Segoe UI', system-ui, sans-serif; }
+a { color: var(--aqua); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 20px 16px 48px; }
+header { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+header img { width: 40px; height: 40px; border-radius: 10px; }
+h1 { font-size: 22px; margin: 0; }
+.tagline { color: var(--muted); font-size: 13px; }
+header .back { margin-left: auto; text-decoration: none; border: 1px solid var(--line); border-radius: 999px;
+  padding: 6px 14px; background: var(--panel); }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 4px 0 18px; }
+.filters button, .filters select { background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: #1f3a37; border-color: var(--bar); color: #fff; font-weight: 600; }
+.filters .note { color: var(--muted); font-size: 13px; margin-left: auto; }
+main { transition: opacity .2s; }
+main.loading { opacity: .5; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+.tile b { display: block; font-size: 26px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.tile span { color: var(--muted); font-size: 13px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; align-items: start; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; overflow: hidden; }
+.card.wide { grid-column: 1 / -1; }
+.card h2 { font-size: 15px; margin: 0 0 2px; }
+.card .sub { color: var(--muted); font-size: 12.5px; margin: 0 0 10px; }
+.cols { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 160px;
+  border-bottom: 1px solid var(--line); padding-top: 6px; }
+.cols .col { flex: 1 1 0; min-width: 2px; height: 100%; display: flex; align-items: flex-end; outline: none; }
+.cols .col i { display: block; width: 100%; background: var(--bar); border-radius: 4px 4px 0 0; }
+.cols .col:hover i, .cols .col:focus i { background: var(--bar-hover); }
+.cols .gridline { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--grid); pointer-events: none; }
+.cols .gridline span { position: absolute; right: 0; top: -16px; font-size: 11px; color: var(--muted); }
+.axis { display: flex; gap: 2px; font-size: 11px; color: var(--muted); margin-top: 4px; overflow: hidden; }
+.axis span { flex: 1 1 0; text-align: center; overflow: visible; white-space: nowrap; }
+.bars { list-style: none; margin: 0; padding: 0; counter-reset: n; }
+.bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 5px 0; border-top: 1px solid #1f2922; }
+.bars li:first-child { border-top: 0; }
+#flacFails li { grid-template-columns: minmax(0, 1fr); }
+#flacFails .motivo { color: var(--text, inherit); font-size: 13px; white-space: normal; }
+#flacFails small { color: var(--muted); }
+.bars .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bars .name small { color: var(--muted); }
+.bars .val { font-variant-numeric: tabular-nums; text-align: right; font-size: 14px; }
+.bars .val small { color: var(--muted); }
+.bars .track { grid-column: 1 / -1; height: 6px; background: #1b241e; border-radius: 4px; overflow: hidden; }
+.bars .track i { display: block; height: 100%; background: var(--bar); border-radius: 0 4px 4px 0; }
+.ordered .name::before { counter-increment: n; content: counter(n) '. '; color: var(--muted); }
+.empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+.error { background: #3a1f1c; border: 1px solid #6b3a33; border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+#tip { position: fixed; pointer-events: none; background: #0c110e; border: 1px solid var(--line); border-radius: 10px;
+  padding: 6px 10px; font-size: 13px; z-index: 10; display: none; box-shadow: 0 6px 20px #0008; }
+#tip b { display: block; font-size: 15px; }
+#tip span { color: var(--muted); }
+footer { color: var(--muted); font-size: 12.5px; margin-top: 18px; }
+@media (max-width: 520px) { .grid { grid-template-columns: 1fr; } .tile b { font-size: 22px; } .filters .note { margin-left: 0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="./cimarron-icon-192.png?v=20261119-cimarron-v1" alt="">
+    <div><h1>Estadísticas de escucha</h1><div class="tagline">Tu música, tus números. Nada sale de tu servidor.</div></div>
+    <a class="back" href="./">← Volver a Cimarrón</a>
+  </header>
+  <div class="filters" role="toolbar" aria-label="Filtros">
+    <button type="button" data-days="7">7 días</button>
+    <button type="button" data-days="30">30 días</button>
+    <button type="button" data-days="90">90 días</button>
+    <button type="button" data-days="0">Todo</button>
+    <select id="device" aria-label="Equipo"><option value="">Todos los equipos</option></select>
+    <span class="note" id="range"></span>
+  </div>
+  <div id="error" class="error" hidden></div>
+  <main id="main">
+    <section class="tiles" id="tiles"></section>
+    <section class="grid">
+      <div class="card wide"><h2>Reproducciones por día</h2><p class="sub">Canciones escuchadas al menos un 20 %</p><div id="daily"></div></div>
+      <div class="card"><h2>¿A qué hora escuchas?</h2><p class="sub">Hora de Bogotá</p><div id="hours"></div></div>
+      <div class="card"><h2>Días de la semana</h2><p class="sub">Reproducciones por día de la semana</p><div id="weekdays"></div></div>
+      <div class="card"><h2>Canciones más escuchadas</h2><p class="sub">Reproducciones · minutos</p><ul class="bars ordered" id="topSongs"></ul></div>
+      <div class="card"><h2>Artistas más escuchados</h2><p class="sub">Incluye colaboraciones</p><ul class="bars ordered" id="topArtists"></ul></div>
+      <div class="card"><h2>Géneros</h2><p class="sub">Reproducciones</p><ul class="bars" id="topGenres"></ul></div>
+      <div class="card"><h2>Equipos</h2><p class="sub">Reproducciones · horas</p><ul class="bars" id="byDevice"></ul></div>
+      <div class="card"><h2>Modo de reproducción</h2><p class="sub">DJ, aleatorio, en secuencia…</p><ul class="bars" id="byMode"></ul></div>
+      <div class="card"><h2>Las que más saltas</h2><p class="sub">Cambiadas antes del 20 %</p><ul class="bars" id="mostSkipped"></ul></div>
+      <div class="card wide"><h2>Fallos de FLAC</h2><p class="sub" id="flacSub">Cada vez que un equipo no pudo reproducir el archivo original: motivo y qué pasó después</p><ul class="bars" id="flacFails"></ul></div>
+      <div class="card"><h2>Olvidadas</h2><p class="sub" id="forgottenSub">Canciones de tu biblioteca sin escuchar en el periodo</p><ul class="bars" id="forgotten"></ul></div>
+    </section>
+  </main>
+  <footer id="foot"></footer>
+</div>
+<div id="tip" role="status"></div>
+<script>
+(function () {
+  'use strict';
+  var state = { days: 30, device: '' };
+  try {
+    var saved = JSON.parse(localStorage.getItem('cimarronStatsFiltersV1') || '{}');
+    if (typeof saved.days === 'number') state.days = saved.days;
+    if (saved.device) state.device = saved.device;
+  } catch (_) {}
+  var $ = function (id) { return document.getElementById(id); };
+  var nf = new Intl.NumberFormat('es-CO');
+  var tip = $('tip');
+  var WEEK = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
+  // Todo texto que viene de los datos se inserta con textContent (nunca innerHTML).
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+  function showTip(evt, value, label) {
+    tip.textContent = ''; tip.appendChild(el('b', '', value)); tip.appendChild(el('span', '', label)); tip.style.display = 'block';
+    var r = evt.currentTarget.getBoundingClientRect();
+    var x = evt.clientX || r.left + r.width / 2, y = evt.clientY || r.top;
+    var w = tip.offsetWidth;
+    tip.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, x - w / 2)) + 'px';
+    tip.style.top = Math.max(8, y - tip.offsetHeight - 12) + 'px';
+  }
+  function hideTip() { tip.style.display = 'none'; }
+  function niceMax(v) { if (v <= 5) return 5; var p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; return (m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+
+  // Columnas verticales (una sola serie): eje en cero, cuadrícula tenue, valor en el tooltip.
+  function columns(target, items, labelOf, tipOf, axisEvery) {
+    target.textContent = '';
+    if (!items.length) { target.appendChild(el('div', 'empty', 'Sin reproducciones en este periodo.')); return; }
+    var max = niceMax(Math.max.apply(null, items.map(function (d) { return d.plays || 0; })) || 1);
+    var box = el('div', 'cols'), axis = el('div', 'axis');
+    [0.5, 1].forEach(function (f) {
+      var g = el('div', 'gridline'); g.style.bottom = (f * 100) + '%'; g.appendChild(el('span', '', nf.format(max * f))); box.appendChild(g);
+    });
+    items.forEach(function (d, i) {
+      var c = el('div', 'col'), bar = el('i'), t = tipOf(d);
+      c.tabIndex = 0; c.setAttribute('aria-label', t[1] + ': ' + t[0]);
+      bar.style.height = ((d.plays || 0) / max * 100) + '%'; c.appendChild(bar);
+      c.addEventListener('pointermove', function (e) { showTip(e, t[0], t[1]); });
+      c.addEventListener('pointerleave', hideTip);
+      c.addEventListener('focus', function (e) { showTip(e, t[0], t[1]); });
+      c.addEventListener('blur', hideTip);
+      box.appendChild(c);
+      axis.appendChild(el('span', '', i % axisEvery === 0 ? labelOf(d) : ''));
+    });
+    target.appendChild(box); target.appendChild(axis);
+  }
+
+  // Lista con barra horizontal: el número siempre visible (sirve de tabla).
+  function barList(target, rows, nameOf, valueOf, metric, emptyText) {
+    target.textContent = '';
+    if (!rows.length) { target.appendChild(el('li', 'empty', emptyText || 'Sin datos en este periodo.')); return; }
+    var max = metric ? Math.max.apply(null, rows.map(metric)) || 1 : 1;
+    rows.forEach(function (r) {
+      var li = el('li'), name = el('div', 'name'), val = el('div', 'val');
+      var n = nameOf(r);
+      name.appendChild(document.createTextNode(n[0] || '—'));
+      if (n[1]) { name.appendChild(document.createTextNode(' ')); name.appendChild(el('small', '', '· ' + n[1])); }
+      name.title = n[1] ? n[0] + ' · ' + n[1] : n[0];
+      var v = valueOf(r);
+      val.appendChild(document.createTextNode(v[0]));
+      if (v[1]) { val.appendChild(document.createTextNode(' ')); val.appendChild(el('small', '', v[1])); }
+      li.appendChild(name); li.appendChild(val);
+      if (metric) { var track = el('div', 'track'), fill = el('i'); fill.style.width = Math.max(2, metric(r) / max * 100) + '%'; track.appendChild(fill); li.appendChild(track); }
+      target.appendChild(li);
+    });
+  }
+
+  function tile(value, label) { var t = el('div', 'tile'); t.appendChild(el('b', '', value)); t.appendChild(el('span', '', label)); return t; }
+  function fmtDate(iso, opts) { return new Date(iso + 'T12:00:00').toLocaleDateString('es-CO', opts || { day: 'numeric', month: 'short' }); }
+  function isoDay(t) { return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); }
+
+  // Completa los días sin reproducciones para que el eje de tiempo sea continuo.
+  function fillDays(daily, days) {
+    if (!daily.length) return daily;
+    var map = {}; daily.forEach(function (d) { map[d.date] = d; });
+    var now = new Date(), start = days ? new Date(now.getTime() - (days - 1) * 864e5) : new Date(daily[0].date + 'T12:00:00'), out = [];
+    for (var t = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 12); isoDay(t) <= isoDay(now); t = new Date(t.getTime() + 864e5)) {
+      var key = isoDay(t); out.push(map[key] || { date: key, plays: 0, minutes: 0 });
+    }
+    return out;
+  }
+
+  function render(d) {
+    var s = d.summary || {}, tiles = $('tiles');
+    tiles.textContent = '';
+    var skipRate = s.events ? Math.round((s.skips || 0) / s.events * 100) : 0;
+    tiles.appendChild(tile(nf.format(s.plays || 0), 'reproducciones'));
+    tiles.appendChild(tile(nf.format(s.hours || 0) + ' h', 'escuchadas (registradas)'));
+    tiles.appendChild(tile(nf.format(s.songs || 0), 'canciones distintas de ' + nf.format(s.library_songs || 0)));
+    tiles.appendChild(tile(nf.format(s.artists || 0), 'artistas escuchados'));
+    tiles.appendChild(tile(skipRate + ' %', 'saltadas (' + nf.format(s.skips || 0) + ')'));
+    tiles.appendChild(tile(nf.format(d.forgottenCount || 0), 'sin escuchar en el periodo'));
+
+    var daily = fillDays(d.daily || [], d.days);
+    columns($('daily'), daily, function (x) { return fmtDate(x.date); },
+      function (x) { return [nf.format(x.plays || 0) + ' reproducciones', fmtDate(x.date, { weekday: 'long', day: 'numeric', month: 'long' }) + (x.minutes ? ' · ' + nf.format(x.minutes) + ' min' : '')]; },
+      Math.max(1, Math.ceil(daily.length / Math.max(2, Math.floor($('daily').clientWidth / 75)))));
+
+    var hours = []; for (var h = 0; h < 24; h++) hours.push({ hour: h, plays: 0 });
+    (d.byHour || []).forEach(function (x) { if (hours[x.hour]) hours[x.hour].plays = x.plays; });
+    columns($('hours'), (d.byHour || []).length ? hours : [], function (x) { return x.hour + 'h'; },
+      function (x) { return [nf.format(x.plays) + ' reproducciones', 'de ' + x.hour + ':00 a ' + x.hour + ':59']; }, 3);
+
+    var week = WEEK.map(function (n, i) { return { name: n, weekday: i, plays: 0 }; });
+    (d.byWeekday || []).forEach(function (x) { if (week[x.weekday]) week[x.weekday].plays = x.plays; });
+    columns($('weekdays'), (d.byWeekday || []).length ? week : [], function (x) { return x.name.slice(0, 3); },
+      function (x) { return [nf.format(x.plays) + ' reproducciones', x.name]; }, 1);
+
+    var plays = function (r) { return r.plays || 0; };
+    var mins = function (r) { return r.minutes ? nf.format(r.minutes) + ' min' : ''; };
+    barList($('topSongs'), d.topSongs || [], function (r) { return [r.title, r.artist]; }, function (r) { return [nf.format(r.plays), mins(r)]; }, plays);
+    barList($('topArtists'), d.topArtists || [], function (r) { return [r.name]; }, function (r) { return [nf.format(r.plays), mins(r)]; }, plays);
+    barList($('topGenres'), d.topGenres || [], function (r) { return [r.name]; }, function (r) { return [nf.format(r.plays)]; }, plays);
+    barList($('byDevice'), d.byDevice || [], function (r) { return [r.name]; }, function (r) { return [nf.format(r.plays), r.hours ? nf.format(r.hours) + ' h' : '']; }, plays);
+    barList($('byMode'), d.byMode || [], function (r) { return [r.name]; }, function (r) { return [nf.format(r.plays)]; }, plays);
+    barList($('mostSkipped'), d.mostSkipped || [], function (r) { return [r.title, r.artist]; },
+      function (r) { return [nf.format(r.skips) + ' saltos', r.plays ? nf.format(r.plays) + ' completas' : '']; }, null, 'Ninguna saltada en este periodo.');
+    barList($('forgotten'), d.forgotten || [], function (r) { return [r.title, r.artist]; },
+      function (r) { return [r.lastPlayed ? 'última: ' + new Date(r.lastPlayed).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) : 'nunca']; },
+      null, 'Escuchaste toda tu biblioteca en este periodo.');
+    $('forgottenSub').textContent = nf.format(d.forgottenCount || 0) + ' canciones de tu biblioteca sin escuchar en el periodo (primero las que llevan más tiempo)';
+
+    $('range').textContent = s.first_day ? 'Del ' + fmtDate(s.first_day) + ' al ' + fmtDate(s.last_day) : '';
+    var sel = $('device');
+    while (sel.options.length > 1) sel.remove(1);
+    (d.devices || []).forEach(function (name) { var o = el('option', '', name); o.value = name; sel.appendChild(o); });
+    sel.value = state.device;
+    $('foot').textContent = 'Datos del catálogo maestro SQLite (actualizado ' + new Date(d.builtAt).toLocaleString('es-CO') + '). ' +
+      'Los minutos y saltos se registran desde el 11 de noviembre de 2026; antes solo existe el conteo de reproducciones.';
+  }
+
+  function load() {
+    $('main').classList.add('loading');
+    document.querySelectorAll('[data-days]').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.days) === state.days)); });
+    try { localStorage.setItem('cimarronStatsFiltersV1', JSON.stringify(state)); } catch (_) {}
+    var q = '?days=' + state.days + (state.device ? '&device=' + encodeURIComponent(state.device) : '');
+    fetch('/api/stats' + q, { cache: 'no-store' })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status)); return d; }); })
+      .then(function (d) { $('error').hidden = true; render(d); })
+      .catch(function (e) { $('error').hidden = false; $('error').textContent = 'No se pudieron cargar las estadísticas: ' + e.message + '. ¿Está encendido el servidor de Cimarrón?'; })
+      .finally(function () { $('main').classList.remove('loading'); });
+  }
+  // Fallos de FLAC (2026-11-27): vienen de /api/diagnostico/fallos-flac; se filtran por periodo y equipo aquí.
+  function loadFlacFails() {
+    var list = $('flacFails'), sub = $('flacSub');
+    fetch('/api/diagnostico/fallos-flac', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (d) {
+        var since = state.days ? Date.now() - state.days * 86400000 : 0;
+        var rows = (d.fallos || []).filter(function (f) {
+          return (!since || (f.at || f.recibido || 0) >= since) && (!state.device || f.equipo === state.device);
+        });
+        list.textContent = '';
+        sub.textContent = rows.length
+          ? nf.format(rows.length) + ' fallos en el periodo · motivo y qué pasó después (más recientes primero)'
+          : 'Ningún FLAC falló en este periodo.';
+        rows.slice(0, 60).forEach(function (f) {
+          var li = el('li'), name = el('div', 'name');
+          name.appendChild(el('span', '', (f.cancion || 'Canción sin nombre') + (f.artista ? ' — ' + f.artista : '')));
+          name.appendChild(el('small', '', '  ' + new Date(f.at || f.recibido).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' · ' + (f.equipo || 'equipo sin nombre')));
+          li.appendChild(name);
+          li.appendChild(el('div', 'motivo', f.motivo || ('Código ' + (f.code || '?') + (f.msg ? ' (' + f.msg + ')' : ''))));
+          li.appendChild(el('small', '', 'Resultado: ' + (f.resultado || 'sin dato') + (f.http ? ' · HTTP ' + f.http : '') + (f.tamano ? ' · ' + (f.tamano / 1048576).toFixed(1) + ' MB' : '') + (f.album ? ' · álbum: ' + f.album : '')));
+          list.appendChild(li);
+        });
+      })
+      .catch(function (e) {
+        list.textContent = '';
+        sub.textContent = 'No se pudieron leer los fallos de FLAC (' + e.message + '). Si dice HTTP 404, falta reiniciar el servidor: docker restart music-catalog-api.';
+      });
+  }
+  var normalLoad = load;
+  load = function () { normalLoad(); loadFlacFails(); };
+  document.querySelectorAll('[data-days]').forEach(function (b) { b.addEventListener('click', function () { state.days = Number(b.dataset.days); load(); }); });
+  $('device').addEventListener('change', function (e) { state.device = e.target.value; load(); });
+  load();
+})();
+</script>
+</body>
+</html>

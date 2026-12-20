@@ -1,0 +1,68 @@
+/* Celular (añadido 2026-12-02, hilo "Mejorar Cimarrón en el iPhone"). Solo pantallas angostas e iPhone/iPad;
+   no cambia nada en PC ni en televisores. */
+@media (max-width: 760px) {
+  /* La fila de filtros (Estado / Colección) medía 1438 px dentro de la barra en columna centrada: la página
+     quedaba de 914 px de ancho, el iPhone la mostraba alejada o dejaba correr todo a la derecha. */
+  .toolbar > .unifiedSongFilters {
+    align-self: stretch;
+    width: 100%;
+    max-width: 100%;
+  }
+  /* Red de seguridad: nada puede ensanchar la página (las filas con scroll propio siguen deslizando). */
+  html,
+  body {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+}
+/* iPhone/iPad: Safari agranda la página al tocar un campo con letra menor de 16 px y no la devuelve;
+   con 16 px no hay zoom. También se quita el zoom por doble toque en botones. */
+@supports (-webkit-touch-callout: none) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em) !important;
+  }
+  button,
+  a,
+  [role='button'],
+  input[type='range'] {
+    touch-action: manipulation;
+  }
+}
+/* iPhone/iPad, menos calor (sin visualizador real en iOS):
+   - las barritas animaban su altura → la página entera se recalculaba 60 veces por segundo; ahora se
+     encogen con transform (lo hace la tarjeta gráfica, sin recalcular nada) y se ven igual;
+   - con el candado de la app puesto, lo que queda detrás no se dibuja ni se anima, y el fondo del candado
+     es opaco en vez de difuminar en vivo toda la pantalla. */
+@supports (-webkit-touch-callout: none) {
+  .np-player.is-playing .np-viz i {
+    transform-origin: 50% 100%;
+    animation-name: np-bounce-ios;
+    will-change: transform;
+  }
+  @keyframes np-bounce-ios {
+    from {
+      transform: scaleY(1);
+    }
+    to {
+      transform: scaleY(0.28);
+    }
+  }
+  html .screen-lock-overlay {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background:
+      radial-gradient(circle at 50% 20%, rgba(31, 94, 105, 0.24), transparent 42%),
+      #040c0f;
+  }
+  html.app-screen-locked body > *:not(.screen-lock-overlay):not(audio):not(video) {
+    visibility: hidden !important;
+    content-visibility: hidden;
+  }
+  html.app-screen-locked body *,
+  html.app-screen-locked body *::before,
+  html.app-screen-locked body *::after {
+    animation-play-state: paused !important;
+  }
+}

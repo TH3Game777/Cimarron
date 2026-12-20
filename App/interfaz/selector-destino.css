@@ -1,0 +1,200 @@
+/* Selector de destino (2026-12-11): ventana que el equipo en modo control usa para mandar la
+   reproducción a otro equipo de la casa. Coherente con el diálogo de Multiroom. */
+.sd-dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(84vh, 720px);
+  padding: 0;
+  border: 1px solid #31515a;
+  border-radius: 16px;
+  background: #10191b;
+  color: #e4f1f4;
+  box-shadow: 0 24px 80px #000b;
+}
+.sd-dialog::backdrop {
+  background: #000b;
+  backdrop-filter: blur(3px);
+}
+.sd-shell {
+  display: flex;
+  flex-direction: column;
+  max-height: min(84vh, 720px);
+}
+.sd-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px 12px;
+  border-bottom: 1px solid #263d42;
+}
+.sd-kicker {
+  color: #70d6e9;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+.sd-head h2 {
+  margin: 4px 0 4px;
+  font-size: 21px;
+}
+.sd-sub {
+  color: #9db9c0;
+  font-size: 13px;
+}
+.sd-close {
+  border: 0;
+  background: transparent;
+  color: #9db9c0;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+.sd-close:hover {
+  color: #e4f1f4;
+}
+.sd-mensaje {
+  padding: 10px 20px;
+  color: #70d9ea;
+  font-size: 13px;
+  min-height: 18px;
+}
+.sd-mensaje.error {
+  color: #ffad85;
+}
+.sd-lista {
+  overflow: auto;
+  padding: 0 14px 10px;
+  display: grid;
+  gap: 8px;
+}
+.sd-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid #2b4145;
+  border-radius: 11px;
+  background: #152021;
+  cursor: pointer;
+}
+.sd-fila:hover {
+  border-color: #3d6b74;
+  background: #17282a;
+}
+.sd-fila.elegido {
+  border-color: #70d6e9;
+  box-shadow: inset 0 0 0 1px #70d6e9;
+  background: #15343c;
+}
+.sd-fila input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: #68ccea;
+  flex: 0 0 auto;
+}
+.sd-cuerpo {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.sd-nombre {
+  font-weight: 600;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sd-detalle {
+  color: #9db9c0;
+  font-size: 12px;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sd-marca {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: #ffe6a7;
+  border: 1px solid #6a5a2a;
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.sd-vacio {
+  margin: 8px 6px 16px;
+  color: #9db9c0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.sd-pie {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  padding: 12px 16px 16px;
+  border-top: 1px solid #263d42;
+}
+.sd-pie button {
+  min-height: 40px;
+  border-radius: 10px;
+  border: 1px solid #31515a;
+  background: #173039;
+  color: #cdecf2;
+  padding: 8px 14px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.sd-pie button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.sd-pie .sd-primario {
+  background: #1d5b63;
+  border-color: #3f9aa8;
+  color: #eafcff;
+  font-weight: 700;
+}
+.sd-aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translate(-50%, 12px);
+  max-width: min(440px, calc(100vw - 28px));
+  background: #16323a;
+  border: 1px solid #4b8b96;
+  color: #e4f1f4;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 14px;
+  box-shadow: 0 14px 40px #000a;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+  z-index: 9999;
+}
+.sd-aviso.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.sd-aviso.error {
+  border-color: #b4552f;
+  background: #3a1f16;
+}
+@media (max-width: 760px) {
+  .sd-dialog {
+    width: 100vw;
+    max-width: none;
+    margin: 0;
+    border-radius: 16px 16px 0 0;
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    max-height: 78vh;
+  }
+  .sd-pie button {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+}

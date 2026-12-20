@@ -1,0 +1,129 @@
+/* Lista compacta en el celular (2026-12-02). Solo con html.cel-lista (≤ 760 px, lo pone celular-lista.js). */
+@media (max-width: 760px) {
+  html.cel-lista .track[data-song-key] {
+    display: grid !important;
+    grid-template-columns: 34px 42px minmax(0, 1fr) auto 34px !important;
+    grid-template-areas:
+      'play cover title dur mas'
+      'play cover artist dur mas' !important;
+    column-gap: 10px !important;
+    row-gap: 0 !important;
+    align-items: center !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    padding: 8px 6px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid #1f2e35 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  html.cel-lista .track[data-song-key] > .titleCell {
+    display: contents !important;
+  }
+  html.cel-lista .track[data-song-key] > .titleCell > .nd-row-play {
+    grid-area: play;
+    width: 34px !important;
+    height: 34px !important;
+    margin: 0 !important;
+  }
+  html.cel-lista .track[data-song-key] > .titleCell > .cover,
+  html.cel-lista .track[data-song-key] > .titleCell > .albumThumb {
+    grid-area: cover;
+    width: 42px !important;
+    height: 42px !important;
+    margin: 0 !important;
+    border-radius: 6px !important;
+  }
+  html.cel-lista .track[data-song-key] > .titleCell > .editable {
+    grid-area: title;
+    align-self: end;
+    padding: 0 !important;
+    font-size: 15px !important;
+    font-weight: 650 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
+  }
+  html.cel-lista .track[data-song-key] > .artistCell {
+    grid-area: artist;
+    align-self: start;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: block !important;
+  }
+  html.cel-lista .track[data-song-key] > .artistCell .editable {
+    padding: 0 !important;
+    font-size: 13px !important;
+    color: var(--muted, #9fb3b8) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  html.cel-lista .track[data-song-key] > .durationCell {
+    grid-area: dur;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 12px !important;
+    color: var(--muted, #9fb3b8) !important;
+  }
+  html.cel-lista .track[data-song-key] > .durationCell .editable {
+    padding: 0 !important;
+  }
+  html.cel-lista .track[data-song-key] > .durationCell::before {
+    content: none !important;
+    display: none !important;
+  }
+  html.cel-lista .track[data-song-key] > .celMas {
+    grid-area: mas;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    color: #9fd8de;
+    font-size: 20px;
+    line-height: 1;
+  }
+  html.cel-lista .track[data-song-key].celAbierta > .celMas {
+    border-color: #2c5a63;
+    background: #10252a;
+  }
+  /* Cerrada: lo de gestión no se ve. */
+  html.cel-lista .track[data-song-key]:not(.celAbierta) > .titleCell > .libraryRowActions,
+  html.cel-lista .track[data-song-key]:not(.celAbierta) > .albumCell,
+  html.cel-lista .track[data-song-key]:not(.celAbierta) > .yearCell,
+  html.cel-lista .track[data-song-key]:not(.celAbierta) > .playCountCell,
+  html.cel-lista .track[data-song-key]:not(.celAbierta) > .genreCell,
+  html.cel-lista .track[data-song-key]:not(.celAbierta) > .videoCell,
+  html.cel-lista .track[data-song-key]:not(.celAbierta) > .lyricsCell,
+  html.cel-lista .track[data-song-key]:not(.celAbierta) > .playlistMembershipCell {
+    display: none !important;
+  }
+  /* Abierta: todo lo de gestión debajo, a lo ancho. */
+  html.cel-lista .track[data-song-key].celAbierta > .titleCell > .libraryRowActions,
+  html.cel-lista .track[data-song-key].celAbierta > .albumCell,
+  html.cel-lista .track[data-song-key].celAbierta > .yearCell,
+  html.cel-lista .track[data-song-key].celAbierta > .playCountCell,
+  html.cel-lista .track[data-song-key].celAbierta > .genreCell,
+  html.cel-lista .track[data-song-key].celAbierta > .videoCell,
+  html.cel-lista .track[data-song-key].celAbierta > .lyricsCell,
+  html.cel-lista .track[data-song-key].celAbierta > .playlistMembershipCell {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 0 !important;
+    padding: 0 0 0 52px !important;
+    min-width: 0 !important;
+    width: auto !important;
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "cimarron-pruebas",
+  "private": true,
+  "description": "Pruebas automáticas de la interfaz de Cimarrón (Playwright).",
+  "scripts": {
+    "test": "node ./node_modules/@playwright/test/cli.js test",
+    "actualizar-capturas": "playwright test --update-snapshots"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0"
+  }
+}

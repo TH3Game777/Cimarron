@@ -1,0 +1,6 @@
+# Caddy con el módulo de DuckDNS: permite pedir un certificado https real (Let's Encrypt) por DNS,
+# sin abrir puertos del router, para el acceso de casa (Fire TV, televisores, Echo Show).
+FROM caddy:2-builder AS builder
+RUN xcaddy build --with github.com/caddy-dns/duckdns
+FROM caddy:2-alpine
+COPY --from=builder /usr/bin/caddy /usr/bin/caddy
